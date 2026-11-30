@@ -1,0 +1,10 @@
+DemoApp:
+  ros__parameters:
+    # Matches config/DemoApp.rb: "cycleRate_hz" => 50.0, "loggerThreshold" => "error".
+    cycle_rate_hz: 50.0
+    logger_threshold: "error"
+
+    # Matches commonTaskParams.rb on non-AUTO ECMs (A6N1/A6N2/A7H4/OCS): "scheduler" => SCHED_OTHER.
+    # SCHED_OTHER has no priority (commonTaskParams.rb leaves "schedulerPriority" unset), so 0.
+    scheduler: "SCHED_OTHER"
+    scheduler_priority: 0
