@@ -1,0 +1,38 @@
+LEGACY .RB -> ROS2 YAML GENERATION REVIEW CHECKLIST
+
+1. KEY INVENTORY - COMPLETENESS
+- Every key in the legacy .rb (Parameters, MachineSpecificConfig,
+  MachineType, DeviceID_J1939, etc.) has a corresponding key in the
+  generated yaml. Diff the full key list.
+- If the legacy .rb file has more than one config block, check that every block made it into the yaml — not just the main one.
+- Any key dropped (not needed by any ROS2 app) is called out
+  explicitly in review notes - .
+
+2. KEY NAMING & NAMESPACING
+- Legacy PascalCase/mixed-case keys map to the new dotted snake_case
+  convention consistently (ToolBcLen -> machine_specific_config.tool_bc_len).
+- The dotted namespace prefix (machine_specific_config., weighing.,
+  kinematics., etc.) groups keys the same way the legacy hash grouped
+  them - no key silently moved into the wrong group.
+- The top-level <NodeName>: block in the yaml matches the ROS2 node's
+  actual name exactly. A typo here means the app never sees the parameter
+  and silently falls back to its C++ default 
+
+3. VALUE FIDELITY
+- Every numeric value matches the legacy source exactly - no rounding,
+  truncation, or reformatting drift. Spot-check long float arrays;
+  calibration tables are where precision gets lost first.
+- Array order and length are preserved exactly. 
+- Booleans and integers keep their type - don't let true/false get
+  stringified, don't let an int become a float or vice versa.
+
+4. GENERATOR HYGIENE
+- Re-running the generator from the same legacy source produces
+  byte-identical output. If not, the generator isn't deterministic and
+  the committed yaml may already be stale.
+- Make sure the generated yaml's filename exactly matches what the startup script builds at runtime (Robot_<MachineName>.yaml) — 
+  if it doesn't match, the file is just never loaded, with no error.
+
+
+RULE OF THUMB: if we can't point to the exact legacy .rb line a generated
+yaml key came from, we haven't reviewed it - we have skimmed it.
