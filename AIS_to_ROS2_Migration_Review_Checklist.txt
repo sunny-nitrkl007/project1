@@ -1,0 +1,50 @@
+AIS -> ROS2 MIGRATION REVIEW CHECKLIST
+
+Use this when reviewing any migrated app (SerialPrinterApp, RemotePrinterApp,
+SwitchInputApp, LpsSaJobMgrApp, etc.) against its legacy AIS version. The goal
+is to confirm the migrated app is functionally equivalent, nothing was
+silently dropped or changed, and it's wired into the build/deploy pipeline
+the same way as already-migrated siblings.
+
+1. INTERFACES / CHANNELS
+- Every legacy SCS channel the app used (check its old interfaces_*.rb
+  include and the C++ InterfaceDb::bind calls) has a matching ROS2 topic
+  in the new code.
+- Direction matches - what was an input stays a subscription, what was an
+  output stays a publisher.
+- No channel was silently dropped. If one genuinely isn't needed anymore,
+  that should be called out explicitly, not just missing.
+- Message fields map 1:1 to the old struct's fields - 
+
+2. CONFIG PARAMETERS
+- Every key in the old config/<App>.rb Parameters block has an equivalent
+  in the new ros2_config/<App>.yaml, with the same default value.
+- Naming convention is consistent: legacy camelCase (cycleRate_hz) -> new
+  snake_case (cycle_rate_hz).
+- Any brand-new ROS2-only parameter is fine but legacy parameter needs to be there
+- Parameters inherited from commonTaskParams.rb (scheduler, schedulerPriority)
+  behave the same per ECM variant (standalone vs advanced).
+
+3. BUILD WIRING
+- New app is registered in the CMakeLists.txt aggregator - both
+  add_subdirectory(...) AND added to copy_runtime_libs's dependency list.
+- Old SCons buildit(...) line for this app is removed from apps/SConscript,
+  so SCons doesn't try to rebuild the new ROS2 source with the old recipe.
+- Old legacy build file (the app's own SConscript) and old legacy
+  config/<App>.rb are deleted.
+- If the app links against a ros2_models interface package, that library
+  actually appears in the SConscript/CMakeLists link path list.
+
+4. LAUNCH & DEPLOYMENT
+- App has a "check process" entry in lps_apps_launch.monitrc, with a
+  pidfile that matches monit_start.sh / monit_stop.sh.
+- monit_start.sh launches the binary directly with
+  --instance <Name> --ros-args --params-file <yaml> 
+- Any old PCM AuxiliaryProcess entry for this app (in
+  TargetVariantConfigTasks.rb / CommonTasks.rb) is removed. Otherwise PCM
+  and monit can both try to launch it.
+- App is added to StopPrograms.sh's processes=(...) list and
+  StopPrograms.rb's processesToMonitor.
+- Process shows up correctly in ps / PCM with its real name and instance -
+  
+
