@@ -1,0 +1,79 @@
+REMOTEPRINTERAPP ROS2 MIGRATION - REVIEW NOTES (round 2 vs round 1)
+Date: 2026-12-04
+
+VERDICT
+Not quite "as-is". Core logic is sound and round 2 is a net improvement
+over round 1, but there is one real gap and a few consistency points to
+settle before merge. Note: as of this review, neither round 1 nor round 2
+is merged into the repo - RemotePrinterApp still only has the old
+SConscript-based files here.
+
+WHAT CHANGED IN ROUND 2 (9 of 16 files touched; 7 identical to round 1)
+
+Genuine fixes / improvements over round 1:
+- RemotePrinterApp.cpp: added a null-guard before
+  requestInputChannel_->get(...) in executive(). Round 1 would have
+  crashed if that interface failed to construct.
+- RemotePrinterApp/CMakeLists.txt now adds the cate_ros2_1.0.1/lib ->
+  eta-ais/build-A7H4-adv/lib POST_BUILD copy step that OutputApp /
+  SerialPrinterApp / VP3FileCreatorApp already had and round 1 was
+  missing. Confirmed from the build log reviewed earlier this session
+  that dependencies/cate_ros2_1.0.1 is a real Conan-deploy directory,
+  not stale - so this is a legitimate gap-fill. Same step added at the
+  aggregator level in apps/CMakeLists.txt via a new copy_runtime_libs
+  target.
+- RemotePrinterSerialRequest.h: MAX_COPIES pulled out as a named
+  constant instead of a bare 3 - harmless cleanup.
+- Code comments trimmed/reworded (header-guard comments, converter
+  comments) - cosmetic.
+- monit_start.sh (shared, not RemotePrinterApp-specific): strips stray
+  CR/LF from ECM_HOSTNAME and tidies the case statement - reasonable
+  robustness fix, but it touches every migrated app's startup, so it
+  should be reviewed/tested against the other apps too, not just
+  RemotePrinterApp.
+
+REAL GAP WORTH FLAGGING:
+- RemotePrinterApp/CMakeLists.txt adds
+  ${SSP_DIR}/TES-common-ais/prod/common/ros2wrapper as an include dir,
+  listed BEFORE the existing
+  ${SSP_DIR}/CPM-Loader-ais/prod/common/ros2wrapper.
+  Checked the actual repo: TES-common-ais/prod/common/ros2wrapper does
+  NOT exist - only the CPM-Loader-ais copy does. Currently harmless
+  (GCC/Clang silently skip a nonexistent -I path and fall through to
+  the real one), but it's a dead/aspirational path sitting in a
+  generated build file with no corresponding directory. Ask the
+  migration tool/author whether TES-common-ais is expected to get its
+  own ros2wrapper copy - if not, remove this line.
+
+STYLE INCONSISTENCY (not a bug, but worth a comment):
+- Round 2 rewrites every log call from the inherited logger() helper to
+  ROS2Logger::Instance().GetLogger(). Checked siblings: OutputApp
+  (16x), SerialPrinterApp (34x), VP3FileCreatorApp (3x) all use
+  logger() almost exclusively, with ROS2Logger::Instance() appearing
+  only once each (the log-level setup line). RemotePrinterApp round 2
+  is now the odd one out - functionally fine, but inconsistent with
+  established precedent across the three already-migrated apps.
+- RCLCPP_INFO(..., "Destination Fid '%u'"...) -> "%d" for a uint32_t -
+  minor format-specifier regression (was correct in round 1).
+- New install(TARGETS RemotePrinterApp RUNTIME DESTINATION bin) - none
+  of OutputApp/SerialPrinterApp/VP3FileCreatorApp's CMakeLists has
+  this; the actual deployment path is RUNTIME_OUTPUT_DIRECTORY (which
+  all four apps set identically). This line is likely dead code unless
+  something in the pipeline runs cmake --install, which nothing seen so
+  far does.
+
+OUT OF SCOPE, FLAG SEPARATELY:
+- .gitlab-ci.yml and .ci/scripts/build_apps.sh arrived in this drop but
+  aren't in the Migration Report's 18-file list, aren't
+  RemotePrinterApp-specific, and don't exist anywhere in the current
+  repo. This is repo-wide CI scaffolding riding along with an
+  app-specific change set - it should go through its own review/PR, not
+  get rubber-stamped as part of "RemotePrinterApp is done."
+
+BOTTOM LINE
+RemotePrinterApp's core logic is sound and round 2 is a net improvement
+over round 1 (null-guard, missing runtime-lib copy fixed). Before
+taking it as-is: drop or justify the nonexistent
+TES-common-ais/prod/common/ros2wrapper include path, decide whether to
+align logging style with the other three migrated apps, and split the
+two CI files into a separate review.
