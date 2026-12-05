@@ -122,6 +122,7 @@ set(TARGET_APP_VARIANT "${ECM_VARIANT}")
 
 add_subdirectory(OutputApp)
 add_subdirectory(SerialPrinterApp)
+add_subdirectory(RemotePrinterApp)
 add_subdirectory(VP3FileCreatorApp)
 
 ###################################################
@@ -131,11 +132,19 @@ add_subdirectory(VP3FileCreatorApp)
 add_custom_target(copy_runtime_libs ALL
     COMMAND ${CMAKE_COMMAND} -E make_directory
             "${DEPLOY_DIR}/lib"
+
+    COMMAND ${CMAKE_COMMAND} -E make_directory
+            "${SSP_DIR}/eta-ais/build-A7H4-adv/lib"
+
+    COMMAND ${CMAKE_COMMAND} -E copy_directory
+            "${SSP_DIR}/dependencies/cate_ros2_1.0.1/lib"
+            "${SSP_DIR}/eta-ais/build-A7H4-adv/lib"
 )
 
 add_dependencies(copy_runtime_libs
    OutputApp
    SerialPrinterApp
+   RemotePrinterApp
    VP3FileCreationApp
 )
 #################################################

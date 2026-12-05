@@ -47,15 +47,5 @@ AuxiliaryProcesses.update(
       "timeBetweenRestarts_s" => 2,
       "alwaysOn" => false,
   },
-
-  "RemotePrinterApp" => {
-      "machines" => [
-                      Machines::MachineMap.default,
-                    ],
-      "executableName" => ENV['CAT_DIR'] + "/bin/RemotePrinterApp",
-      "autoRestart" => true,
-      "timeBetweenRestarts_s" => 2,
-      "alwaysOn" => false,
-  }
 )
 

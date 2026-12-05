@@ -1,0 +1,6 @@
+RemotePrinterApp:
+  ros__parameters:
+    logger_threshold: "error"  ##  All options listed in descending severity order
+    ##  - emerg, fatal, alert, crit, error, warn, notice, info, debug
+    cycle_rate_hz: 2.0
+    destination_fid: 5767168

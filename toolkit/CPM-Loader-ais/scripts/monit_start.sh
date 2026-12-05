@@ -52,6 +52,19 @@ fi
     echo "ROBOT_YAML=${ROBOT_YAML}"
 } >> /tmp/lps_start.log 2>&1
 
+# Autonomy ECM detection as commonLoad.rb getHostname/getEcmPlatform (prefix auto* or A7Z1*, case-sensitive)
+if [ -n "${APP_HOSTNAME_FILE}" ] && [ -f "${APP_HOSTNAME_FILE}" ]; then
+    ECM_HOSTNAME=$(tr -d '\r\n' < "${APP_HOSTNAME_FILE}")
+else
+    ECM_HOSTNAME=$(hostname)
+fi
+
+case "${ECM_HOSTNAME}" in
+    auto*|A7Z1*) AUTONOMY_ECM=true ;;
+    *)           AUTONOMY_ECM=false ;;
+esac
+echo "AUTONOMY_ECM=${AUTONOMY_ECM}" >> /tmp/lps_start.log 2>&1
+
 [ -f "${CONFIG_DIR}/XcpServerTask.yaml" ] || exit 1
 [ -f "${CONFIG_DIR}/LpsSaJobMgrApp.yaml" ] || exit 1
 [ -f "${CONFIG_DIR}/LpsSaWeighApp.yaml" ] || exit 1
@@ -59,6 +72,7 @@ fi
 [ -f "${CONFIG_DIR}/OutputApp.yaml" ] || exit 1
 [ -f "${CONFIG_DIR}/SerialPrinterApp.yaml" ] || exit 1
 [ -f "${CONFIG_DIR}/VP3FileCreationApp.yaml" ] || exit 1
+[ -f "${CONFIG_DIR}/RemotePrinterApp.yaml" ] || exit 1
 
 # Start XcpServerTask (aisXcpServer) first, as in AIS. The NVM calibration snapshot
 # (lps_sa_nvm_cal_data_channel) is transient_local, so a later start still receives it.
@@ -139,3 +153,17 @@ fi
     --instance SerialPrinterApp \
     --ros-args \
     --params-file "${CONFIG_DIR}/SerialPrinterApp.yaml"
+
+# Start RemotePrinterApp
+/sbin/start-stop-daemon \
+    --start \
+    --background \
+    --make-pidfile \
+    --pidfile /run/remote_printer_app.pid \
+    --exec "${APP_DIR}/bin/RemotePrinterApp" \
+    -- \
+    --instance RemotePrinterApp \
+    --ros-args \
+    --params-file "${CONFIG_DIR}/RemotePrinterApp.yaml" \
+    -p "autonomy_ecm:=${AUTONOMY_ECM}" \
+    --param "temp_root:=/tmp/appdata/${VERITY_DIRECTORY}/RemotePrinterApp"

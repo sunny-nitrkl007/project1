@@ -51,3 +51,12 @@ check process SerialPrinterApp with pidfile /run/serial_printer.pid
     if 5 restarts within 10 cycles then unmonitor
 
     group lps
+
+check process RemotePrinterApp with pidfile /run/remote_printer_app.pid
+    start program = "/opt/CPM/scripts/monit_start.sh" with timeout 20 seconds
+    stop program  = "/opt/CPM/scripts/monit_stop.sh" with timeout 20 seconds
+
+    if does not exist then restart
+    if 5 restarts within 10 cycles then unmonitor
+
+    group lps

@@ -34,7 +34,6 @@ if (not appEnv[ 'PLATFORM' ] in [ 'x86_64-linux-gnu', 'OCS' ]):
     # appEnv.buildit( 'BmiEthernet', ['suse'] ) # TODO: Update for platformCommon
     appEnv.buildit( 'PwmInputApp', ['suse'] )
  #   appEnv.buildit( 'OutputApp', ['suse'] )
-    appEnv.buildit( 'RemotePrinterApp', ['suse'] )
     # appEnv.buildit( 'bmiJ1939Test', ['suse'] ) # TODO: Update for platformCommon
 
 

@@ -2,24 +2,30 @@
 #define REMOTEPRINTERAPP_H
 
 #include <cstdint>
+#include <filesystem>
+#include <memory>
 #include <string>
 
-#include <boost/filesystem.hpp>
+#include <cpm_common_interfaces/msg/file_transfer_bridge_request.hpp>
+#include <cpm_common_interfaces/msg/serial_printer_request.hpp>
 
-#include <ais/task/Task.h>
+#include "Ros2TaskWrapper.h"
+#include "RosInputInterface.h"
+#include "RosOutputInterface.h"
 
-#include <interfaces/SerialPrinter/RequestInterfaceInputChannel.h>
-#include <interfaces/FileTransferBridgeRequest/InterfaceTypes.h>
+#include "RemotePrinterSerialRequest.h"
+#include "RemotePrinterFileTransferRequest.h"
 
-class RemotePrinterApp: public task::Task
+class RemotePrinterApp: public ros2_wrapper::Ros2TaskWrapper
 {
 public:
-    RemotePrinterApp(const std::string& taskName);
+    explicit RemotePrinterApp(const std::string& taskName);
     virtual ~RemotePrinterApp();
 
-    virtual bool initialize();
-    virtual bool executive();
-    virtual void cleanup();
+    bool initialize() override;
+    bool executive() override;
+    void cleanup() override;
+    void startExecutiveTimer() override;
 
 protected:
     bool print(const std::string& str, uint8_t numberOfCopies = 1);
@@ -30,10 +36,12 @@ protected:
 private:
     uint32_t destinationFid_;
 
-    SerialPrinterRequestInterfaceInputChannel* requestInputChannel_;
-    FileTransferBridgeRequestOutput* fileTransferBridgeRequestOutput_;
+    std::unique_ptr<ros2_wrapper::RosInputInterface<cpm_common_interfaces::msg::SerialPrinterRequest>>
+        requestInputChannel_;
+    std::unique_ptr<ros2_wrapper::RosOutputInterface<cpm_common_interfaces::msg::FileTransferBridgeRequest>>
+        fileTransferBridgeRequestOutput_;
 
-    boost::filesystem::path tempRoot_;
+    std::filesystem::path tempRoot_;
 };
 
 #endif

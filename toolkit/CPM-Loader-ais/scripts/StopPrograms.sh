@@ -20,6 +20,7 @@ echo "Stopping any old processes..."
 processes=(DemoApp
            ScsToRos2Bridge
            VP3FileCreationApp
+	   RemotePrinterApp
 	   LpsSaTotalsApp
 	   aisJhm2DataServer
 	   bmiJ1939
