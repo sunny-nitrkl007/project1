@@ -48,6 +48,12 @@ file(GLOB CPM_COMMON_INTERFACES_LIBS
 list(FILTER CPM_COMMON_INTERFACES_LIBS
      EXCLUDE REGEX ".*generator_py.*")
 
+# protobuf 5.27.0 (Gen7 middleware vendoring) depends on Abseil headers/libs
+file(GLOB ABSEIL_LIBS
+    "${SSP_DIR}/eta-ais/build-A7H4-adv/ext/gen7_conan_cache/abseil_20250127_0/Linux/armv8/RelWithDebInfo/lib/libabsl_*.so"
+    "${SSP_DIR}/eta-ais/build-A7H4-adv/ext/gen7_conan_cache/abseil_20250127_0/Linux/armv8/RelWithDebInfo/lib/libabsl_*.a"
+)
+
 #
 # Folders outside the app (from TES-common-ais/apps/RemotePrinterApp/SConscript)
 #
@@ -82,6 +88,7 @@ target_include_directories(RemotePrinterApp PRIVATE
     "${SSP_DIR}/CPM-Loader-ais/prod/common"
     "${TES_COMMON_DIR}/prod/common"
     "${SSP_DIR}/eta-ais/build-A7H4-adv/ext/gen7_conan_cache/protobuf_5_27_0/Linux/armv8/RelWithDebInfo/include"
+    "${SSP_DIR}/eta-ais/build-A7H4-adv/ext/gen7_conan_cache/abseil_20250127_0/Linux/armv8/RelWithDebInfo/include"
 )
 
 #
@@ -96,11 +103,13 @@ target_link_directories(RemotePrinterApp PRIVATE
     "${SSP_DIR}/eta-ais/build-A7H4-adv/ext/sdk/ais-sdk-aarch64-a/amd64/host/usr/aarch64-linux-gnu/sysroot/usr/lib/aarch64-linux-gnu"
     "${SSP_DIR}/eta-ais/build-A7H4-adv/ext/sdk/ais-sdk-aarch64-a/amd64/host/usr/aarch64-linux-gnu/sysroot/opt/cat/ais/lib"
     "${SSP_DIR}/eta-ais/build-A7H4-adv/ext/gen7_conan_cache/protobuf_5_27_0/Linux/armv8/RelWithDebInfo/lib"
+    "${SSP_DIR}/eta-ais/build-A7H4-adv/ext/gen7_conan_cache/abseil_20250127_0/Linux/armv8/RelWithDebInfo/lib"
 )
 
 target_link_libraries(RemotePrinterApp PRIVATE
     ${CPM_COMMON_INTERFACES_LIBS}
     protobuf
+    ${ABSEIL_LIBS}
     Boost::filesystem
     Boost::date_time
     pthread
