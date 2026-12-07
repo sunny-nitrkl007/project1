@@ -1,0 +1,119 @@
+RemotePrinterApp Build Fix Notes
+================================
+Scope: issues hit while building RemotePrinterApp (ROS2/CMake migration)
+under the full `make release_a7h4_adv...` pipeline, how each was traced, and the fix applied.
+All steps below are plain log reading / grep / docker inspection - reproducible with any
+editor + terminal (incl. Copilot-assisted ones), nothing tool-specific.
+
+
+ISSUE 1 - Missing protobuf headers at RemotePrinterApp compile time
+--------------------------------------------------------------------
+Error:
+    TES-common-ais/apps/RemotePrinterApp/Payload/Payload.pb.h:14:10:
+    fatal error: google/protobuf/runtime_version.h: No such file or directory
+
+How it was traced:
+  1. Compared a build log from before the RemotePrinterApp changes (passing) against
+     a build log from after (failing). RemotePrinterApp was the only new element in the diff.
+  2. Checked the project's conanfile.py dependency graph in both logs - protobuf is NOT a
+     Conan requirement anywhere in this project. So the only place protobuf 5.27.0 exists is
+     a separately vendored copy under:
+       eta-ais/build-A7H4-adv/ext/gen7_conan_cache/protobuf_5_27_0/Linux/armv8/RelWithDebInfo/
+     which gets seeded by the eta-ais scons step (this step runs BEFORE the CMake/Conan
+     build_tes_apps step in the full release sequence).
+  3. Confirmed Payload.pb.h's version guard (`#if PROTOBUF_VERSION != 5027000`) exactly matches
+     this vendored copy - so it's not a version mismatch, just a missing include/link path.
+  4. Opened RemotePrinterApp/CMakeLists.txt - it had `protobuf` listed under
+     target_link_libraries, but no include_directories/link_directories entry pointing at the
+     vendored path above. No other app under TES-common-ais/apps/ links protobuf, so this gap
+     was never hit before RemotePrinterApp.
+
+Fix:
+  Added the vendored protobuf 5.27.0 include dir and lib dir to RemotePrinterApp/CMakeLists.txt:
+    target_include_directories(... PRIVATE ... ".../gen7_conan_cache/protobuf_5_27_0/Linux/armv8/RelWithDebInfo/include")
+    target_link_directories(... PRIVATE ... ".../gen7_conan_cache/protobuf_5_27_0/Linux/armv8/RelWithDebInfo/lib")
+  The existing `protobuf` entry in target_link_libraries now resolves correctly.
+
+Caveat: this only works within the full `make release_a7h4_adv...` sequence, because the
+eta-ais scons step must run first to seed that cache directory.
+
+
+ISSUE 2 - protoc not found during Gen7 middleware codegen (unrelated pipeline step)
+--------------------------------------------------------------------------------------
+Error (later build, after Issue 1 was fixed):
+    Generating Gen7 middleware protobuf files...
+    /bin/bash: line 1: .../gen7_conan_cache/protobuf_5_27_0/Linux/x86_64/RelWithDebInfo/bin/protoc:
+    No such file or directory
+    make[1]: *** [Makefile:315: .project_ecm_a7h4_adv] Error 127
+
+How it was traced:
+  1. This happens in a completely different part of the Makefile than Issue 1 - a block that
+     regenerates Gen7 middleware .pb.h/.pb.cc files by running `protoc` INSIDE a docker
+     container (`bogtrotter-user-build-instance`) before the eta-ais build compiles anything
+     that includes those generated headers (see Makefile ~lines 343-362).
+  2. This step only runs if a specific generated header is missing
+     (ext/ssp-dl-services/config/protobuf/SharkConfiguration/SharkConfiguration.pb.h).
+     If that file already exists, the whole block is skipped - which is why this had never
+     surfaced before (a prior copy of the build tree always carried that generated file along).
+  3. Confirmed the path it's complaining about uses the HOST protoc (x86_64), a separate
+     package from the TARGET protobuf libs (armv8) used in Issue 1 - two different
+     architecture variants of the same Conan cache.
+  4. Ran `docker exec bogtrotter-user-build-instance ls -la <that exact path>` -> "No such file
+     or directory", even though the identical path on the host (via plain `ls`) showed the file
+     present and executable. So the container's view of that path and the host's view disagreed.
+  5. Ran `docker inspect bogtrotter-user-build-instance --format '{{json .Mounts}}'` to see the
+     container's actual bind mounts. Found:
+       Source: /home/u_kumar801/Desktop/Sunny  ->  Destination: /home/kumar801/repos
+     i.e. the container's "repos" path is permanently bind-mounted to a DIFFERENT, older
+     checkout of the repo than the one being built from day-to-day. That older checkout's own
+     `ext/gen7_conan_cache` had never gone through a full Gen7-enabled build, so it never had
+     the x86_64 protoc package.
+
+Root cause: a working-copy mismatch, not a code defect. Builds were being run from one checkout
+while the docker container could only ever see a different, stale checkout via its fixed mount.
+
+Fix: built directly from the checkout the container's mount actually points to, instead of a
+copy of it. Pulled the already-committed RemotePrinterApp changes into that directory via git
+(no manual file copying) and ran a full build there, letting the Makefile's own source-sync
+step populate a complete gen7_conan_cache (both architectures) in the one place the container
+could see it.
+
+
+ISSUE 3 - Missing Abseil headers during RemotePrinterApp compile
+----------------------------------------------------------------------
+Error (after Issue 2 was cleared, build reached actual compilation):
+    .../gen7_conan_cache/protobuf_5_27_0/.../include/google/protobuf/stubs/common.h:21:10:
+    fatal error: absl/strings/string_view.h: No such file or directory
+
+How it was traced:
+  1. protobuf 5.27 depends on Abseil; this header is pulled in transitively by protobuf's own
+     stubs/common.h, not by any RemotePrinterApp source file directly.
+  2. Searched the Makefile for how the Abseil package name/path is defined elsewhere in this
+     project: found `GEN7_ABSEIL_PACKAGE=abseil_20250127_0`, a sibling package to
+     protobuf_5_27_0 inside the same gen7_conan_cache directory (same Linux/<arch>/RelWithDebInfo
+     layout pattern).
+  3. Checked whether any existing app already links protobuf+Abseil for a reference library
+     list (LpsSaTotalsApp links protobuf too) - but that app uses the older AIS-SDK sysroot
+     protobuf via the legacy SCons build, a different/older protobuf version that doesn't carry
+     this Abseil dependency, so it wasn't a usable reference for library names.
+
+Fix: added the Abseil include dir to RemotePrinterApp/CMakeLists.txt, plus the Abseil lib dir,
+and a CMake `file(GLOB ABSEIL_LIBS ...)` picking up every libabsl_*.so/.a in that directory
+(Abseil ships many small libraries rather than one consolidated lib), linked after `protobuf`:
+    target_include_directories(... PRIVATE ... ".../gen7_conan_cache/abseil_20250127_0/Linux/armv8/RelWithDebInfo/include")
+    target_link_directories(... PRIVATE ... ".../gen7_conan_cache/abseil_20250127_0/Linux/armv8/RelWithDebInfo/lib")
+    target_link_libraries(... PRIVATE ... protobuf ${ABSEIL_LIBS} ...)
+
+
+Result
+------
+Build succeeded end-to-end after all three fixes were in place and the build was run from the
+checkout matching the docker container's mount.
+
+Summary of what to replicate / check if this resurfaces:
+  - CMakeLists.txt needs explicit include/link paths for both protobuf_5_27_0 and
+    abseil_20250127_0 under eta-ais/build-A7H4-adv/ext/gen7_conan_cache/.../Linux/armv8/RelWithDebInfo
+    (they are not Conan requirements, so find_package() will not locate them).
+  - Always build from the checkout that `docker inspect <build-container> --format '{{json .Mounts}}'`
+    shows as the actual mount source for the container's repo path - not a convenience copy -
+    or the Gen7 middleware codegen step will fail even though everything else looks fine.
