@@ -19,7 +19,7 @@ for d in glob.glob(BASE_PATH + '/dependencies/cate_ros2*/include/*'):
         myEnv.Append(CPPPATH=[d])
 
 #ros2wrapper
-for d in glob.glob(BASE_PATH + '/CPM-Loader-ais/prod/common/ros2wrapper'):
+for d in glob.glob(BASE_PATH + '/TES-common-ais/prod/common'):
     if os.path.isdir(d):
         myEnv.Append(CPPPATH=[d])
         

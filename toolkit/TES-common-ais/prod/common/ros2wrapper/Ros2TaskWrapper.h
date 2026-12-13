@@ -13,6 +13,7 @@
 #include <csignal>
 #include <cstdlib>
 #include <cstring>
+#include <exception>
 #include <pthread.h>
 #include <sched.h>
 #include <string>
@@ -101,7 +102,85 @@ public:
     }
 
 protected:
-    
+
+    // Take one graph snapshot after the application's endpoints have been created.
+    // Peer discovery is asynchronous, so peers not yet discovered will be absent.
+    void logQosProfilesOnce()
+    {
+        if (qosProfilesLogged_) {
+            return;
+        }
+        qosProfilesLogged_ = true;
+
+        try {
+            const auto topics = get_topic_names_and_types();
+            for (const auto& topic : topics) {
+                try {
+                    const auto publishers = get_publishers_info_by_topic(topic.first);
+                    const auto subscriptions = get_subscriptions_info_by_topic(topic.first);
+                    const auto isLocal = [this](const rclcpp::TopicEndpointInfo& endpoint) {
+                        return endpoint.node_name() == get_name() &&
+                               endpoint.node_namespace() == get_namespace();
+                    };
+                    bool hasLocalEndpoint = false;
+                    for (const auto& endpoint : publishers) {
+                        hasLocalEndpoint = hasLocalEndpoint || isLocal(endpoint);
+                    }
+                    for (const auto& endpoint : subscriptions) {
+                        hasLocalEndpoint = hasLocalEndpoint || isLocal(endpoint);
+                    }
+                    if (!hasLocalEndpoint) {
+                        continue;
+                    }
+
+                    const auto logEndpoint = [this, &topic, &isLocal](const char* role,
+                            const rclcpp::TopicEndpointInfo& endpoint) {
+                        const auto& qos = endpoint.qos_profile().get_rmw_qos_profile();
+                        const char* reliability = qos.reliability == RMW_QOS_POLICY_RELIABILITY_RELIABLE ?
+                                "reliable" : (qos.reliability == RMW_QOS_POLICY_RELIABILITY_BEST_EFFORT ?
+                                "best_effort" : "other");
+                        const char* durability = qos.durability == RMW_QOS_POLICY_DURABILITY_TRANSIENT_LOCAL ?
+                                "transient_local" : (qos.durability == RMW_QOS_POLICY_DURABILITY_VOLATILE ?
+                                "volatile" : "other");
+                        const char* history = qos.history == RMW_QOS_POLICY_HISTORY_KEEP_LAST ?
+                                "keep_last" : (qos.history == RMW_QOS_POLICY_HISTORY_KEEP_ALL ?
+                                "keep_all" : "other");
+                        RCLCPP_ERROR(get_logger(),
+                                "QoS snapshot topic=%s type=%s endpoint=%s node=%s%s/%s "
+                                "reliability=%s(%d) durability=%s(%d) history=%s(%d) depth=%zu "
+                                "deadline=%llu.%09llu lifespan=%llu.%09llu liveliness=%d lease=%llu.%09llu",
+                                topic.first.c_str(), endpoint.topic_type().c_str(), role,
+                                isLocal(endpoint) ? "[local]" : "[peer]",
+                                endpoint.node_namespace().c_str(), endpoint.node_name().c_str(),
+                                reliability, static_cast<int>(qos.reliability),
+                                durability, static_cast<int>(qos.durability),
+                                history, static_cast<int>(qos.history), qos.depth,
+                                static_cast<unsigned long long>(qos.deadline.sec),
+                                static_cast<unsigned long long>(qos.deadline.nsec),
+                                static_cast<unsigned long long>(qos.lifespan.sec),
+                                static_cast<unsigned long long>(qos.lifespan.nsec),
+                                static_cast<int>(qos.liveliness),
+                                static_cast<unsigned long long>(qos.liveliness_lease_duration.sec),
+                                static_cast<unsigned long long>(qos.liveliness_lease_duration.nsec));
+                    };
+                    for (const auto& endpoint : publishers) {
+                        logEndpoint("publisher", endpoint);
+                    }
+                    for (const auto& endpoint : subscriptions) {
+                        logEndpoint("subscription", endpoint);
+                    }
+                }
+                catch (const std::exception& e) {
+                    RCLCPP_ERROR(get_logger(), "Failed to query QoS for topic %s: %s",
+                            topic.first.c_str(), e.what());
+                }
+            }
+        }
+        catch (const std::exception& e) {
+            RCLCPP_ERROR(get_logger(), "Failed to obtain QoS graph snapshot: %s", e.what());
+        }
+    }
+
     void createExecutiveTimer(double cycleRateHz)
     {
         if (cycleRateHz <= 0.0) {
@@ -197,6 +276,8 @@ protected:
     }
 
 private:
+
+    bool qosProfilesLogged_ = false;
 
     static std::string parseLegacyInstanceName(int argc, char** argv, std::vector<char*>& rosArgv,
             const std::string& defaultIdentity = std::string(), bool validateInstance = false,

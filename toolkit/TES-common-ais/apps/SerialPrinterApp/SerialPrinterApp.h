@@ -12,7 +12,7 @@
 #include <limits>
 #include <type_traits>
 
-#include "Ros2TaskWrapper.h"
+#include "ros2wrapper/Ros2TaskWrapper.h"
 #include <cpm_common_interfaces/msg/serial_printer_request.hpp>
 
 enum class SerialPrinterBaudRate : uint8_t {

@@ -10,7 +10,7 @@
 #include <rclcpp/rclcpp.hpp>
 
 #include "ProtocolTypes.h"
-#include "ROS2Logger.hpp"
+#include "ros2wrapper/ROS2Logger.hpp"
 #include <imu/imu.hpp>
 
 #include "LpsSaIncludes.h"

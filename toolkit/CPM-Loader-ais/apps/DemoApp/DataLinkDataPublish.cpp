@@ -1,4 +1,5 @@
 #include "DataLinkDataPublish.h"
+#include <rclcpp/qos_overriding_options.hpp>
 #ifdef __cplusplus
 extern "C" {
 #endif
@@ -87,17 +88,24 @@ bool DemoApp::initialize( )
     sessionId_ = host_ + ":" + std::to_string(getpid()) + ":" +
         std::to_string(Clock::now().time_since_epoch().count()) + ":" + std::to_string(random());
     const auto commandsQos = rclcpp::QoS(rclcpp::KeepLast(20)).reliable().durability_volatile();
+    const rclcpp::QosOverridingOptions qosOptions({
+        rclcpp::QosPolicyKind::History, rclcpp::QosPolicyKind::Depth,
+        rclcpp::QosPolicyKind::Reliability, rclcpp::QosPolicyKind::Durability});
+    rclcpp::SubscriptionOptions subscriptionOptions;
+    subscriptionOptions.qos_overriding_options = qosOptions;
+    rclcpp::PublisherOptions publisherOptions;
+    publisherOptions.qos_overriding_options = qosOptions;
     requestSubscription_ = create_subscription<RequestBatch>("demo_app_requests", commandsQos,
         [this](RequestBatch::ConstSharedPtr batch) {
             requests_.push_back(*batch);
             if (requests_.size() == 21) {
                 RCLCPP_WARN(get_logger(), "Demo request backlog exceeds legacy depth 20; no batches coalesced");
             }
-        });
+        }, subscriptionOptions);
     cyclePublisher_ = create_publisher<Cycle>("demo_app_cycle",
-        rclcpp::QoS(rclcpp::KeepLast(30)).reliable().durability_volatile());
+        rclcpp::QoS(rclcpp::KeepLast(30)).reliable().durability_volatile(), publisherOptions);
     healthPublisher_ = create_publisher<Health>("demo_app_health",
-        rclcpp::QoS(rclcpp::KeepLast(10)).reliable().durability_volatile());
+        rclcpp::QoS(rclcpp::KeepLast(10)).reliable().durability_volatile(), publisherOptions);
     demo_sim_a6n2_work.demo_sim_a6n2_M.demo_sim_a6n2_catParameters_si_RAM_p = &demo_sim_a6n2_catParameters_si_RAM;
 
     demo_sim_a6n2_po_init();

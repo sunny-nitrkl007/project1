@@ -9,7 +9,7 @@ DESCRIPTION:
 ** -- #Include's --
 *******************************************************************************/
 #include "OutputApp.h"
-#include "ROS2Logger.hpp"
+#include "ros2wrapper/ROS2Logger.hpp"
 
 #include <cmath>
 #include <stdio.h>

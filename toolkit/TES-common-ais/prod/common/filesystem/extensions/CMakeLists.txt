@@ -26,7 +26,7 @@ find_package(Boost REQUIRED COMPONENTS
 
 target_include_directories(nvm_filesystem
     PRIVATE
-        "${COMMON_DIR}/CPM-Loader-ais/prod/common/ros2wrapper"
+        "${COMMON_DIR}/TES-common-ais/prod/common"
         "${COMMON_DIR}/ros2_models/include"
         "${COMMON_DIR}"
         "${CMAKE_CURRENT_SOURCE_DIR}"

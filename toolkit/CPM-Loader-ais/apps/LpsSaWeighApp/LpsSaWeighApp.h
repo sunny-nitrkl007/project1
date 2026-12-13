@@ -17,9 +17,9 @@ DESCRIPTION:
 
 // ---- ROS2/DDS wrapper layer
 #include "rclcpp/rclcpp.hpp"
-#include "RosInputInterface.h"
-#include "RosOutputInterface.h"
-#include "Ros2TaskWrapper.h"
+#include "ros2wrapper/RosInputInterface.h"
+#include "ros2wrapper/RosOutputInterface.h"
+#include "ros2wrapper/Ros2TaskWrapper.h"
 
 #include "cpm_common_interfaces/msg/lps_sa_weigh_reqst_channel.hpp"
 #include <cpm_common_interfaces/msg/lps_sa_job_mgr_reqst_channel.hpp>

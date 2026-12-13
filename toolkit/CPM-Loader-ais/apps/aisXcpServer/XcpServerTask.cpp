@@ -29,7 +29,7 @@
 
 #include <boost/filesystem.hpp>
 
-#include "ROS2Logger.hpp"
+#include "ros2wrapper/ROS2Logger.hpp"
 
 #include "xcp_server/XCPServer.h"
 #include "xcpServerDb_private.h"

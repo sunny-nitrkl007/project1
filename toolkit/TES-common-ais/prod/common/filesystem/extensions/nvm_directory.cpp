@@ -4,7 +4,7 @@
 #include <hub/base/status_exception.hh>
 
 #include "rclcpp/rclcpp.hpp"
-#include "ROS2Logger.hpp"
+#include "ros2wrapper/ROS2Logger.hpp"
 #include "nvm_directory.h"
 #include <filesystem/file.hh>
 #include <hub/base/iteration.hh>

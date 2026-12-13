@@ -7,3 +7,16 @@
     heartbeat_period_sec: 1.0
     logger_threshold: "error"
     autonomy_ecm: false
+    qos_overrides:
+      /switch_input_scs:
+        publisher:
+          reliability: reliable
+          durability: volatile
+          history: keep_last
+          depth: 10
+      /process_health:
+        publisher:
+          reliability: reliable
+          durability: volatile
+          history: keep_last
+          depth: 10

@@ -9,9 +9,9 @@
 #include <cpm_common_interfaces/msg/file_transfer_bridge_request.hpp>
 #include <cpm_common_interfaces/msg/serial_printer_request.hpp>
 
-#include "Ros2TaskWrapper.h"
-#include "RosInputInterface.h"
-#include "RosOutputInterface.h"
+#include "ros2wrapper/Ros2TaskWrapper.h"
+#include "ros2wrapper/RosInputInterface.h"
+#include "ros2wrapper/RosOutputInterface.h"
 
 #include "RemotePrinterSerialRequest.h"
 #include "RemotePrinterFileTransferRequest.h"

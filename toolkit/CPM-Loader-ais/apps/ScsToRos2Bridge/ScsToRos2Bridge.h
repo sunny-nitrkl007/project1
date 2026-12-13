@@ -50,6 +50,8 @@ DESCRIPTION:
 #include <ais/interfaces/SystemHardwareHealth/InterfaceTypes.h>
 #include <ais/interfaces/SystemHardwareHealthRequest/InterfaceTypes.h>
 #include <interfaces/PartNumbers/InterfaceTypes.h>
+#include <interfaces/MachineSN/InterfaceTypes.h>
+#include <interfaces/MachineVariant/InterfaceTypes.h>
 #include <interfaces/VP3Record/InterfaceTypes.h>
 #include <interfaces/CreateFileRequest/InterfaceTypes.h>
 #include <interfaces/AppReg/InterfaceTypes.h>
@@ -97,6 +99,8 @@ DESCRIPTION:
 #include <weigh_app_interfaces/msg/lps_sa_weigh_init_debug_channel.hpp>
 #include <weigh_app_interfaces/msg/demo_app_tx_channel.hpp>
 #include <weigh_app_interfaces/msg/part_numbers.hpp>
+#include <cpm_common_interfaces/msg/machine_sn.hpp>
+#include <cpm_common_interfaces/msg/machine_variant.hpp>
 #include <weigh_app_interfaces/msg/system_hardware_health_storage.hpp>
 #include <weigh_app_interfaces/msg/system_hardware_health_request.hpp>
 #include <weigh_app_interfaces/msg/ready_to_flash_status.hpp>
@@ -161,6 +165,8 @@ private:
     CalMgrCmdRespOutput*                  calMgrCmdRespScsOut_;       /* write resp from ROS2 WeighApp -> AIS SCS ACD consumer */
     DemoAppTxChannelInput* demoAppTxScsIn_;
     PartNumbersInput* partNumbersScsIn_;
+    MachineSNInput* machineSnScsIn_;             /* AIS SCS AISJhm2DataServer -> ROS2 MachSerialNumApp */
+    MachineVariantInput* machineVariantScsIn_;   /* optional; no CPM producer today */
     TipoffModelTestPointsOutput*          tipoffTestPointsScsOut_;    /* write tipoff diagnostics from ROS2 WeighApp -> AIS SCS (no SCS reader since aisXcpServer moved to ROS2; kept by default) */
     LpsSaTotalsPrinterCnfgInterfaceInputChannel* printerCnfgScsIn_;  /* read printer cfg from AIS SCS LpsSaTotalsApp -> forward to ROS2 WeighApp */
     SystemHardwareHealthInput* systemHardwareHealthScsIn_;
@@ -200,6 +206,8 @@ private:
     std::unique_ptr<ros2_wrapper::RosInputInterface<weigh_app_interfaces::msg::LpsSaWeighInitDebugChannel>> weighInitDebugRosIn_;
     std::unique_ptr<ros2_wrapper::RosOutputInterface<weigh_app_interfaces::msg::DemoAppTxChannel>> demoAppTxRosOut_;
     std::unique_ptr<ros2_wrapper::RosOutputInterface<weigh_app_interfaces::msg::PartNumbers>> partNumbersRosOut_;
+    std::unique_ptr<ros2_wrapper::RosOutputInterface<cpm_common_interfaces::msg::MachineSN>> machineSnRosOut_;
+    std::unique_ptr<ros2_wrapper::RosOutputInterface<cpm_common_interfaces::msg::MachineVariant>> machineVariantRosOut_;
     std::unique_ptr<ros2_wrapper::RosOutputInterface<weigh_app_interfaces::msg::SystemHardwareHealthStorage>> systemHardwareHealthRosOut_;
     std::unique_ptr<ros2_wrapper::RosInputInterface<weigh_app_interfaces::msg::SystemHardwareHealthRequest>> systemHardwareHealthRequestRosIn_;
     std::unique_ptr<ros2_wrapper::RosInputInterface<weigh_app_interfaces::msg::ReadyToFlashStatus>> readyToFlashRosIn_;
@@ -259,6 +267,8 @@ private:
     static LpsSaWeighInitDebugChannel convertWeighInitDebugToScs(const weigh_app_interfaces::msg::LpsSaWeighInitDebugChannel& ros);
     static weigh_app_interfaces::msg::DemoAppTxChannel convertDemoAppTxToRos(const DemoAppTxChannel& scs);
     static weigh_app_interfaces::msg::PartNumbers convertPartNumbersToRos(const PartNumbers& scs);
+    static cpm_common_interfaces::msg::MachineSN convertMachineSnToRos(const MachineSN& scs);
+    static cpm_common_interfaces::msg::MachineVariant convertMachineVariantToRos(const MachineVariant& scs);
     static weigh_app_interfaces::msg::SystemHardwareHealthStorage convertSystemHardwareHealthToRos(const SystemHardwareHealth& scs);
     static SystemHardwareHealthRequest convertSystemHardwareHealthRequestToScs(const weigh_app_interfaces::msg::SystemHardwareHealthRequest& ros);
     static ReadyToFlashStatus convertReadyToFlashToScs(const weigh_app_interfaces::msg::ReadyToFlashStatus& ros);

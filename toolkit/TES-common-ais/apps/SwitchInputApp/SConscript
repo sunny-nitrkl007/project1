@@ -76,10 +76,9 @@ for d in glob.glob(
 #
 wrapper_dir = os.path.join(
     BASE_PATH,
-    'CPM-Loader-ais',
+    'TES-common-ais',
     'prod',
-    'common',
-    'ros2wrapper'
+    'common'
 )
 
 if os.path.isdir(wrapper_dir):
@@ -169,7 +168,7 @@ myEnv.InstallBinary(SwitchInputApp)
 myEnv.InstallConfig(
     os.path.join(
         BASE_PATH,
-        'CPM-Loader-ais',
+        'TES-common-ais',
         'ros2_config'
     ),
     'SwitchInputApp.yaml'

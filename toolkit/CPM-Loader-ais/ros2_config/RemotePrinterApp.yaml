@@ -4,3 +4,16 @@ RemotePrinterApp:
     ##  - emerg, fatal, alert, crit, error, warn, notice, info, debug
     cycle_rate_hz: 2.0
     destination_fid: 5767168
+    qos_overrides:
+      /serial_printer_request:
+        subscription:
+          reliability: reliable
+          durability: volatile
+          history: keep_last
+          depth: 2
+      /file_transfer_bridge_request:
+        publisher:
+          reliability: reliable
+          durability: volatile
+          history: keep_last
+          depth: 20

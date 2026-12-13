@@ -177,8 +177,12 @@ bool VP3FileCreationApp::initialize( )
     subscribeQueue<AppReg>("vp3_app_reg_rx", 20, registrationQueue_, [](const AppReg& message) { return message; });
     subscribeQueue<PartNumbers>("part_numbers", 10, partQueue_, [](const PartNumbers& message) { return message; });
     subscribeQueue<ShmClock>("shm_clock_input", 10, clockQueue_, [](const ShmClock& message) { return message; });
-    AppRegOutput_ = create_publisher<AppReg>("vp3_app_reg_tx", rclcpp::QoS(20).reliable().durability_volatile());
-    FileTransferBridgeRequestOutput_ = create_publisher<FileTransferBridgeRequest>("file_transfer_bridge_request", rclcpp::QoS(20).reliable().durability_volatile());
+    rclcpp::PublisherOptions publisherOptions;
+    publisherOptions.qos_overriding_options = rclcpp::QosOverridingOptions({
+        rclcpp::QosPolicyKind::History, rclcpp::QosPolicyKind::Depth,
+        rclcpp::QosPolicyKind::Reliability, rclcpp::QosPolicyKind::Durability});
+    AppRegOutput_ = create_publisher<AppReg>("vp3_app_reg_tx", rclcpp::QoS(20).reliable().durability_volatile(), publisherOptions);
+    FileTransferBridgeRequestOutput_ = create_publisher<FileTransferBridgeRequest>("file_transfer_bridge_request", rclcpp::QoS(20).reliable().durability_volatile(), publisherOptions);
 
     totalReceivedRecordSize_ = 0;
     totalReceivedRecordCount_ = 0;

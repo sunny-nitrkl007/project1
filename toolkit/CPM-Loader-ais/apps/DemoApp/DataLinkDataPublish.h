@@ -6,7 +6,7 @@
 #include <deque>
 #include <string>
 
-#include "Ros2TaskWrapper.h"
+#include "ros2wrapper/Ros2TaskWrapper.h"
 #include <demo_app_interfaces/msg/demo_app_cycle.hpp>
 #include <demo_app_interfaces/msg/demo_app_health.hpp>
 #include <demo_app_interfaces/msg/demo_app_request_batch.hpp>

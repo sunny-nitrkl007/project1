@@ -5,7 +5,7 @@
 // Rapid JSON
 #include <ext/rapidjson/RapidJsonGuarded.h>
 
-#include "ROS2Logger.hpp"
+#include "ros2wrapper/ROS2Logger.hpp"
 
 #include <fileio/oflocker.hpp>
 #include <fileio/sha1_fstream.hpp>

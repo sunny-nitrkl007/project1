@@ -21,7 +21,7 @@
 #include <linux/can/raw.h>
 #include <unistd.h>
 #include <oel_pack.h>
-#include "ROS2Logger.hpp"
+#include "ros2wrapper/ROS2Logger.hpp"
 #include <catdllib_fid_def.h>
 
 #include "LpsAdvCANProcess.h"

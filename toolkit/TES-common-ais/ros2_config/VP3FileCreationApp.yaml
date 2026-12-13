@@ -8,3 +8,46 @@ VP3FileCreationApp:
     maxVP3StorageFiles: 2500
     VP3KeyoffTimeout: 1920000
     logger_threshold: "error"
+    qos_overrides:
+      /vp3_record:
+        subscription:
+          reliability: reliable
+          durability: volatile
+          history: keep_last
+          depth: 100
+      /create_file_request:
+        subscription:
+          reliability: reliable
+          durability: volatile
+          history: keep_last
+          depth: 10
+      /vp3_app_reg_rx:
+        subscription:
+          reliability: reliable
+          durability: volatile
+          history: keep_last
+          depth: 20
+      /part_numbers:
+        subscription:
+          reliability: reliable
+          durability: volatile
+          history: keep_last
+          depth: 10
+      /shm_clock_input:
+        subscription:
+          reliability: reliable
+          durability: volatile
+          history: keep_last
+          depth: 10
+      /vp3_app_reg_tx:
+        publisher:
+          reliability: reliable
+          durability: volatile
+          history: keep_last
+          depth: 20
+      /file_transfer_bridge_request:
+        publisher:
+          reliability: reliable
+          durability: volatile
+          history: keep_last
+          depth: 20

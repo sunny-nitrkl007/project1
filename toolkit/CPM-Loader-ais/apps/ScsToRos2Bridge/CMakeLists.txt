@@ -219,7 +219,7 @@ target_include_directories(ScsToRos2Bridge PRIVATE
 
     "${SSP_DIR}/CPM-Loader-ais"
     "${SSP_DIR}/CPM-Loader-ais/prod/common"
-    "${SSP_DIR}/CPM-Loader-ais/prod/common/ros2wrapper"
+    "${SSP_DIR}/TES-common-ais/prod/common"
 
     "${SSP_DIR}/lps_common/include"
     "${SSP_DIR}/lps_app_common/include"

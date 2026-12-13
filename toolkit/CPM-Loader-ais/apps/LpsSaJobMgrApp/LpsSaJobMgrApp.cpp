@@ -7,6 +7,7 @@ DESCRIPTION:
 /*******************************************************************************
 ** -- #Include's --
 *******************************************************************************/
+#include <algorithm>
 #include <chrono>
 #include <cstdlib>
 #include <pthread.h>
@@ -19,7 +20,7 @@ DESCRIPTION:
 #include <boost/archive/binary_iarchive.hpp>
 #include <boost/property_tree/ptree.hpp>
 #include <boost/property_tree/json_parser.hpp>
-#include "ROS2Logger.hpp"
+#include "ros2wrapper/ROS2Logger.hpp"
 #include <fileio/sha1_fstream.hpp>
 #include <scl_prmsw.h>
 #include <lps_sea_defs.h>
@@ -457,6 +458,7 @@ RETURN VALUE:
 *******************************************************************************/
 bool LpsSaJobMgrApp::executive( )
 {
+   //logQosProfilesOnce();
    RCLCPP_DEBUG(get_logger(), "Executing JobManager Task");
 
     if (nullptr != autonomyConditionDiagnosticsTxInputRos_) {

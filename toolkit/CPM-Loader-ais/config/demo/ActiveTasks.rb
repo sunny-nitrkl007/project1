@@ -27,21 +27,7 @@ AuxiliaryProcesses.delete("WidgetApp")
 AuxiliaryProcesses.delete("CycleSeg")
 
 #
-# Here we can add all tasks specific to this scenario
+# DemoApp is launched by monit (config/lps_apps_launch.monitrc, scripts/select_scenario.sh)
+# when the robot file holds CAT99999. Do not add it here as well: ScsToRos2Bridge rejects
+# demo input when more than one node publishes demo_app_cycle/demo_app_health.
 #
-AuxiliaryProcesses.update({
-  "DemoApp" => {
-      "machines" => [
-                      Machines::MachineMap.default,
-                    ],
-      "executableName" => ENV['CAT_DIR'] + "/bin/DemoApp",
-      "arguments" => [
-                       "--instance", "DemoApp",
-                       "--ros-args",
-                       "--params-file", File.join(getCatConfigDir(), "DemoApp.yaml"),
-                     ],
-      "autoRestart" => true,
-      "timeBetweenRestarts_s" => 2,
-      "alwaysOn" => false,
-  },
-})

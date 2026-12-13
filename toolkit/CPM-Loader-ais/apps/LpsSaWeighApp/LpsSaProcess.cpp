@@ -9,7 +9,7 @@ DESCRIPTION:
 *******************************************************************************/
 #ifndef  _LPS_SA_WEIGHAPP_H_
 #include "LpsSaWeighApp.h"
-#include "ROS2Logger.hpp"
+#include "ros2wrapper/ROS2Logger.hpp"
 #endif
 
 /*******************************************************************************

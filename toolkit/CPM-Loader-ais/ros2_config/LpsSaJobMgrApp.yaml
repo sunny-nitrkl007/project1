@@ -13,4 +13,118 @@ LpsSaJobMgrApp:
     horn_store_enable: false
     auto_store_pass_count_default: 999
     internal_msn: "CAT99999"
+
     ui_show_feature_config_json_file_path: ""
+
+    qos_overrides:
+      /lps_sa_job_mgr_reqst_channel:
+        subscription:
+          reliability: reliable
+          durability: volatile
+          history: keep_last
+          depth: 20
+
+      /lps_sa_job_mgr_tx_channel:
+        publisher:
+          reliability: reliable
+          durability: volatile
+          history: keep_last
+          depth: 10
+
+      /lps_sa_job_mgr_debug_channel:
+        publisher:
+          reliability: reliable
+          durability: volatile
+          history: keep_last
+          depth: 1
+
+      /lps_sa_job_mgr_resp_channel:
+        publisher:
+          reliability: reliable
+          durability: volatile
+          history: keep_last
+          depth: 1
+
+      /output_channel:
+        publisher:
+          reliability: reliable
+          durability: volatile
+          history: keep_last
+          depth: 1
+
+      /lps_sa_load_record_channel:
+        publisher:
+          reliability: reliable
+          durability: volatile
+          history: keep_last
+          depth: 1
+
+      /lps_sa_weigh_reqst_channel:
+        publisher:
+          reliability: reliable
+          durability: volatile
+          history: keep_last
+          depth: 1
+
+      /switch_input_scs:
+        subscription:
+          reliability: reliable
+          durability: volatile
+          history: keep_last
+          depth: 1
+
+      /ais_jhm2_tx_channel:
+        subscription:
+          reliability: reliable
+          durability: volatile
+          history: keep_last
+          depth: 1
+
+      /lps_sa_ui_display_state_interface:
+        subscription:
+          reliability: reliable
+          durability: volatile
+          history: keep_last
+          depth: 1
+
+      /shm_clock_input:
+        subscription:
+          reliability: reliable
+          durability: volatile
+          history: keep_last
+          depth: 1
+
+      /data_link_data:
+        subscription:
+          reliability: reliable
+          durability: volatile
+          history: keep_last
+          depth: 1
+
+      /autonomy_condition_diagnostics_tx_channel:
+        subscription:
+          reliability: reliable
+          durability: volatile
+          history: keep_last
+          depth: 1
+
+      /event_diagnostic_data:
+        subscription:
+          reliability: reliable
+          durability: volatile
+          history: keep_last
+          depth: 1
+
+      /lps_sa_weigh_resp_channel:
+        subscription:
+          reliability: reliable
+          durability: volatile
+          history: keep_last
+          depth: 20
+
+      /lps_sa_weigh_tx_channel:
+        subscription:
+          reliability: reliable
+          durability: volatile
+          history: keep_last
+          depth: 20

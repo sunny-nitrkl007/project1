@@ -33,5 +33,5 @@ Below is the exhaustive list of all communication channels used by `LpsSaJobMgrA
 
 ## Build System (`SConscript`) Changes
 
-- Updated `CPPPATH` discovery for ROS2 wrappers to cleanly reference `CPM-Loader-ais/prod/common/ros2wrapper`.
-- Configured compilation against `ros2_jazzy_sdk` and `ros2_models` libraries.
+- Updated `CPPPATH` discovery for ROS2 wrappers to cleanly reference `TES-common-ais/prod/common/ros2wrapper`.
+- Configured compilation against `Conan Lyrical` and `ros2_models` libraries.

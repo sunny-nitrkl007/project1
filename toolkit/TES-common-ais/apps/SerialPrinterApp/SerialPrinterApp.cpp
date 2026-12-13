@@ -15,7 +15,8 @@
 #include <unistd.h>
 #include <errno.h>
 
-#include "ROS2Logger.hpp"
+#include "ros2wrapper/ROS2Logger.hpp"
+#include "rclcpp/qos_overriding_options.hpp"
 
 #include <fileio/iflocker.hpp>
 
@@ -440,14 +441,18 @@ bool SerialPrinterApp::initialize() {
     if (!everythingOk) {
         return false;
     }
-    requestInputChannel_ = create_subscription<Request>(
+        rclcpp::SubscriptionOptions subscriptionOptions;
+        subscriptionOptions.qos_overriding_options = rclcpp::QosOverridingOptions({
+            rclcpp::QosPolicyKind::History, rclcpp::QosPolicyKind::Depth,
+            rclcpp::QosPolicyKind::Reliability, rclcpp::QosPolicyKind::Durability});
+        requestInputChannel_ = create_subscription<Request>(
             "serial_printer_request", rclcpp::QoS(rclcpp::KeepLast(2)).reliable().durability_volatile(),
             [this](const Request::SharedPtr request) {
                 if (requests_.size() == 2) {
                     requests_.pop_front();
                 }
                 requests_.push_back(*request);
-            });
+            }, subscriptionOptions);
 
     printStream_.str("");
     printStream_.clear();

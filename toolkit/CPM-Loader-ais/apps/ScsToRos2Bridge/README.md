@@ -39,6 +39,8 @@ The bridge provides conversion and data forwarding across **28 channel interface
 | **`CalMgrCmdResp`** | `ROS2 -> AIS SCS` | `CalMgrCmdRespOutput` | `cal_mgr_cmd_resp` | `weigh_app_interfaces::msg::CalMgrCmdResp` | Relays calibration execution status and response codes from ROS2 WeighApp back to SCS ACD. |
 | **`DemoAppTxChannel`** | `AIS SCS -> ROS2` | `DemoAppTxChannelInput` | `demo_app_tx_channel` | `weigh_app_interfaces::msg::DemoAppTxChannel` | Forwards simulation and demo sensor playback signals from SCS to ROS2 nodes. |
 | **`PartNumbers`** | `AIS SCS -> ROS2` | `PartNumbersInput` | `part_numbers` | `weigh_app_interfaces::msg::PartNumbers` | Forwards ECM hardware and software part number telemetry from SCS to ROS2 nodes. |
+| **`MachineSN`** | `AIS SCS -> ROS2` | `MachineSNInput` | `machine_sn` | `cpm_common_interfaces::msg::MachineSN` | Forwards the machine serial number published by AISJhm2DataServer to MachSerialNumApp, which writes the `robot` file. Reliable/volatile QoS. Optional binding: if missing, the bridge logs an error and keeps running. |
+| **`MachineVariant`** | `AIS SCS -> ROS2` | `MachineVariantInput` | `machine_variant` | `cpm_common_interfaces::msg::MachineVariant` | Forwards machine variant/options to MachSerialNumApp (`variant`/`options` files). Optional; no CPM producer today. |
 | **`SystemHardwareHealth`** | `AIS SCS -> ROS2` | `SystemHardwareHealthInput` | `system_hardware_health` | `weigh_app_interfaces::msg::SystemHardwareHealthStorage` | Forwards system hardware sensor health status indicators to ROS2. |
 | **`SystemHardwareHealthRequest`** | `ROS2 -> AIS SCS` | `SystemHardwareHealthRequestOutput` | `system_hardware_health_request` | `weigh_app_interfaces::msg::SystemHardwareHealthRequest` | Forwards diagnostic polling queries from ROS2 nodes to SCS hardware monitors. |
 | **`ReadyToFlashStatus`** | `ROS2 -> AIS SCS` | `ReadyToFlashStatusOutput` | `ready_to_flash_status` | `weigh_app_interfaces::msg::ReadyToFlashStatus` | Relays calibration flash readiness state from ROS2 WeighApp to SCS flash controllers. |
@@ -57,7 +59,7 @@ The bridge provides conversion and data forwarding across **28 channel interface
 |---|---|
 | `ScsToRos2Bridge.h` | Class declaration: SCS interface pointers, ROS2 node/executor, ROS2 wrapper members, static conversion helpers. |
 | `ScsToRos2Bridge.cpp` | `initialize()` (bind AIS SCS + set up ROS2), `executive()` (drain-and-forward loop, called at `cycleRate_hz`), `cleanup()`, and field-by-field conversion functions. |
-| `SConscript` | SCons build recipe linking against `ros2_jazzy_sdk`, `ros2_models`, and `CPM-Loader-ais/prod/common/ros2wrapper`. Includes `#` and `myEnv['SSP_DIR']` paths for required SCS definitions (`lps_cal`, `lps_weighing`, `lps_common`, etc.). |
+| `SConscript` | SCons build recipe linking against `Conan Lyrical`, `ros2_models`, and `TES-common-ais/prod/common/ros2wrapper`. Includes `#` and `myEnv['SSP_DIR']` paths for required SCS definitions (`lps_cal`, `lps_weighing`, `lps_common`, etc.). |
 | `../../config/ScsToRos2Bridge.rb` | Ruby task configuration file defining task interface registrations and execution parameters. |
 
 

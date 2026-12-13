@@ -23,7 +23,7 @@ DESCRIPTION:
 
 #include <hal_boot_proto.h>
 #include <ecminfolib_public.h>
-#include "ROS2Logger.hpp"
+#include "ros2wrapper/ROS2Logger.hpp"
 #include <boost/filesystem.hpp>
 #include <boost/property_tree/ptree.hpp>
 #include <boost/property_tree/xml_parser.hpp>
@@ -681,10 +681,15 @@ bool LpsSaWeighApp::initialize( )
         return false;
     }
 
-    calCmdReqstSub_ = create_subscription<weigh_app_interfaces::msg::CalMgrCmdReqst>(
-            "cal_mgr_cmd_reqst",
-            rclcpp::QoS(5),
-            std::bind(&LpsSaWeighApp::LpsSaWeighCalReqstCallback, this, std::placeholders::_1));
+    rclcpp::SubscriptionOptions options;
+    options.qos_overriding_options = rclcpp::QosOverridingOptions({
+    rclcpp::QosPolicyKind::History,
+    rclcpp::QosPolicyKind::Depth,
+    rclcpp::QosPolicyKind::Reliability,
+    rclcpp::QosPolicyKind::Durability});
+
+    calCmdReqstSub_ = create_subscription<weigh_app_interfaces::msg::CalMgrCmdReqst>("cal_mgr_cmd_reqst",rclcpp::QoS(5),
+        std::bind(&LpsSaWeighApp::LpsSaWeighCalReqstCallback, this, std::placeholders::_1),options);
     if (!calCmdReqstSub_) {
        RCLCPP_ERROR(ROS2Logger::Instance().GetLogger(),"Failed to create CalMgrCmdReqst ROS2 subscription.");
         return false;
@@ -703,8 +708,10 @@ bool LpsSaWeighApp::initialize( )
         return false;
     }
 
+    // Published once at startup (PublishCalFromNvmPayload): transient_local depth 1 so that a
+    // subscriber that starts or matches later (aisXcpServer) still receives the snapshot.
     LpsNvmCalRosOut_ = new ros2_wrapper::RosOutputInterface<weigh_app_interfaces::msg::LpsSaNvmCalDataChannel>(
-            rosNode, "lps_sa_nvm_cal_data_channel");
+            rosNode, "lps_sa_nvm_cal_data_channel", rclcpp::QoS(1).transient_local());
     if (!LpsNvmCalRosOut_) {
        RCLCPP_ERROR(ROS2Logger::Instance().GetLogger(),"LpsSaNvmCalDataChannel ROS2 output not initialized.");
     }
@@ -747,6 +754,7 @@ RETURN VALUE:
 
 bool LpsSaWeighApp::executive( )
 {
+    //logQosProfilesOnce();
     static bool cal_data_published = false;
     if  (!cal_data_published) {
         /* Publish the key-on calibration data from NVM through SCS one-time for XCP app.

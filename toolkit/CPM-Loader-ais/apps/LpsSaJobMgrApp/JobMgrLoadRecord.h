@@ -22,7 +22,7 @@
 
 #include "JobMgrProtocolTypes.h"
 #include "JobMgrLoadRecordSubtotal.h"
-#include "ROS2Logger.hpp"
+#include "ros2wrapper/ROS2Logger.hpp"
 
 namespace jobmgr_data {
 

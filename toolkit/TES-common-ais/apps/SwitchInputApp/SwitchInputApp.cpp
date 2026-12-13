@@ -10,6 +10,7 @@ DESCRIPTION:
 *******************************************************************************/
 #include "SwitchInputApp.h"
 #include "SwitchInputDebounce.h"
+#include <rclcpp/qos_overriding_options.hpp>
 #include <stdlib.h>
 #include <stdio.h>
 #include <climits>
@@ -110,8 +111,12 @@ bool SwitchInput::initialize()
     }
     // AIS logs scheduling failures but continues initialization.
     applyRealtimeScheduling(scheduler, static_cast<int>(priority));
-    switchInputScsOutput_ = create_publisher<job_mgr_interfaces::msg::SwitchInputScs>("switch_input_scs", 10);
-    healthOutput_ = create_publisher<cpm_common_interfaces::msg::ProcessHealth>("process_health", 10);
+        rclcpp::PublisherOptions publisherOptions;
+        publisherOptions.qos_overriding_options = rclcpp::QosOverridingOptions({
+            rclcpp::QosPolicyKind::History, rclcpp::QosPolicyKind::Depth,
+            rclcpp::QosPolicyKind::Reliability, rclcpp::QosPolicyKind::Durability});
+        switchInputScsOutput_ = create_publisher<job_mgr_interfaces::msg::SwitchInputScs>("switch_input_scs", 10, publisherOptions);
+        healthOutput_ = create_publisher<cpm_common_interfaces::msg::ProcessHealth>("process_health", 10, publisherOptions);
     char host[256] = {};
     if (gethostname(host, sizeof(host) - 1) != 0) {
         RCLCPP_ERROR(ROS2Logger::Instance().GetLogger(), "Cannot determine host name");

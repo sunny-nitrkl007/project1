@@ -30,7 +30,7 @@ ROS2_SDK_DIR = myEnv.get('ROS2_SDK_DIR', BASE_PATH + '/ros2_jazzy_sdk')
 ROS2_MODELS_DIR = myEnv.get('ROS2_MODELS_DIR', BASE_PATH + '/ros2_models')
 
 myEnv.Append(CPPPATH = [
-    BASE_PATH + '/CPM-Loader-ais/prod/common/ros2wrapper',
+    BASE_PATH + '/TES-common-ais/prod/common',
     ROS2_MODELS_DIR + '/include',
 ] + [d for d in glob.glob(ROS2_SDK_DIR + '/include/*') if os.path.isdir(d)]
   + [d for d in glob.glob(ROS2_MODELS_DIR + '/include/*') if os.path.isdir(d)])

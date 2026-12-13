@@ -53,6 +53,8 @@ rosidl_generate_interfaces(${PROJECT_NAME}
   "msg/WidgetsTireRevRotations.msg"
   "msg/WidgetsDebugData.msg"
   "msg/SerialPrinterRequest.msg"
+  "msg/MachineSN.msg"
+  "msg/MachineVariant.msg"
 )
 
 ament_export_dependencies(rosidl_default_runtime)

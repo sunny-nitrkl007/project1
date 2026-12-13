@@ -3,7 +3,7 @@
 #include <boost/archive/binary_iarchive.hpp>
 #include <boost/archive/archive_exception.hpp>
 
-#include "ROS2Logger.hpp"
+#include "ros2wrapper/ROS2Logger.hpp"
 
 #include <fileio/sha1_fstream.hpp>
 

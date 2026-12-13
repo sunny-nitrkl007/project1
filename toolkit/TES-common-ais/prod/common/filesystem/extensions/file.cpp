@@ -7,7 +7,7 @@
 ///
 ///////////////////////////////////////////////////////////////////////////////
 
-#include "ROS2Logger.hpp"
+#include "ros2wrapper/ROS2Logger.hpp"
 #include "nvm_directory.h"
 #include "file.h"
 #include <boost/filesystem/path.hpp>

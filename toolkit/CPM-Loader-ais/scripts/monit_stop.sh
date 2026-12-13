@@ -40,4 +40,4 @@
 /sbin/start-stop-daemon \
     --stop \
     --pidfile /run/remote_printer_app.pid \
-    --retry=TERM/30/KILL/5
+    --retry=TERM/30/KILL/5     

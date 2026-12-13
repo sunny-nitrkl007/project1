@@ -24,7 +24,7 @@
  
 // ROS2-only apps (no libais_log) define CPM_USE_ROS2_LOGGER to route logging to rclcpp.
 #ifdef CPM_USE_ROS2_LOGGER
-#include "ROS2Logger.hpp"
+#include "ros2wrapper/ROS2Logger.hpp"
 #undef AIS_LOG_DEBUG
 #undef AIS_LOG_INFO
 #undef AIS_LOG_ERROR

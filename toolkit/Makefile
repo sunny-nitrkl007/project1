@@ -53,6 +53,9 @@ MONIT_CONFIG       = $(CURDIR)/$(CPM_DIR)/config/monitrc
 MONIT_CPM_APPS   = $(CURDIR)/$(CPM_DIR)/config/lps_apps_launch.monitrc
 MONIT_START_SCRIPT = $(CURDIR)/$(CPM_DIR)/scripts/monit_start.sh
 MONIT_STOP_SCRIPT  = $(CURDIR)/$(CPM_DIR)/scripts/monit_stop.sh
+# Scripts for the scenario-specific monit services (DemoApp / MachSerialNumApp)
+MONIT_SCENARIO_SCRIPTS = select_scenario.sh start_demo_app.sh stop_demo_app.sh \
+                         start_mach_serial_num_app.sh stop_mach_serial_num_app.sh
 
 # RELEASE_DIR is the location of the version_xxx.env files
 RELEASE_DIR=${CPM_DIR}/release
@@ -234,11 +237,12 @@ project_all:
 #	@$(call apply_ais_patch,prod/coretech/scripts/launchSystem)
 #	@$(call apply_ais_patch,prod/coretech/scripts/StopPrograms.sh)
 #	@$(call apply_ais_patch,prod/coretech/ais_pcm/ais/PcmTaskBase/PcmTaskBase.cpp)
-#	@$(call apply_ais_patch,prod/ais_build_tools/content/SConsAppInclude.py)
-#	@$(call apply_ais_patch,prod/ais_build_tools/content/runtime-build.sh)
-#	@$(call apply_ais_patch,prod/ais_build_tools/content/verity-config/zzzAutostart/app_init.sh)
-#	@$(call apply_ais_patch,platform/A7H4/libpaths-list.txt)
-#	@$(call apply_ais_patch,prod/machineCommon/content/sandbox/testDatalinkManager/SConscript)
+	@$(call apply_ais_patch,prod/ais_build_tools/content/SConsAppInclude.py)
+	@$(call apply_ais_patch,prod/ais_build_tools/content/runtime-build.sh)
+	@$(call apply_ais_patch,prod/ais_build_tools/content/get-gen7-deps.sh)
+	@$(call apply_ais_patch,prod/ais_build_tools/content/verity-config/zzzAutostart/app_init.sh)
+	# @$(call apply_ais_patch,platform/A7H4/libpaths-list.txt)
+	@$(call apply_ais_patch,prod/machineCommon/content/sandbox/testDatalinkManager/SConscript)
 
     # Apply eta-ais verity patches if they exist
 	@if [ -f patch/eta-ais-verity-fixes.patch ]; then \
@@ -301,7 +305,6 @@ project_all:
 # Common to all embedded targets.  Cannot be built directly from command line
 .project_ecm_%: .project_pre_ecm
     # Exit with an error if built from command line
-
 	@test ${PLATFORM}
 
     # Apply eta-ais platform circular reference patches (no longer needed - upstream removed circular includes)
@@ -386,7 +389,6 @@ project_all:
 		cp -a lighttpd-a/tgt_gcc_arm64_guest/bin/lighttpd ${AIS_BUILD_DIR}/bin/; \
 		mkdir -p ${AIS_BUILD_DIR}/lib/lighttpd; \
 		cp -a lighttpd-a/tgt_gcc_arm64_guest/lib/*.so ${AIS_BUILD_DIR}/lib/lighttpd/; \
-		# cp -r ${PWD}/TES-common-ais/build-A7H4-adv/lib/* ${AIS_BUILD_DIR}/lib/; \
 	fi
 
     # Create www dir in case it was deleted
@@ -467,6 +469,7 @@ project_all:
 	cp -r ${PWD}/TES-common-ais/build-A7H4-adv/lib/* ${AIS_BUILD_DIR}/lib
 	cp -rf ${CPM_DIR}/config/* ${AIS_BUILD_DIR}/config
 	cp -rf ${CPM_DIR}/ros2_config/* ${AIS_BUILD_DIR}/config
+	cp -rf ${TES_DIR}/ros2_config/* ${AIS_BUILD_DIR}/config
 	rm -f ${AIS_BUILD_DIR}/config/SConscript
 
 	# removing for rebuild throgh conan and avoid dependency failure (unable to avoid from scons script)
@@ -485,6 +488,11 @@ project_all:
     PID=$$!; \
     wait $$PID
 
+	# Web assets installed by the CMake app builds (e.g. www/DemoApp) land in the conan output folder
+	@if [ -d ${PWD}/build/build_apps/www ]; then \
+		cp -a ${PWD}/build/build_apps/www/. ${AIS_BUILD_DIR}/www/; \
+	fi
+
 
 	@echo "copying ROS2 share folders..."; \
     mkdir -p ${AIS_BUILD_DIR}/share; \
@@ -492,7 +500,7 @@ project_all:
     cp -r ${PWD}/ros2_models/lib/cpm_common_interfaces/* ${AIS_BUILD_DIR}/lib/; \
     cp -r ${PWD}/ros2_models/lib/job_mgr_interfaces/* ${AIS_BUILD_DIR}/lib/; \
     cp -r ${PWD}/ros2_models/lib/weigh_app_interfaces/* ${AIS_BUILD_DIR}/lib/; \
-    cp -r ${PWD}/ros2_models/lib/demo_app_interfaces/* ${AIS_BUILD_DIR}/lib/; \
+	cp -r ${PWD}/ros2_models/lib/demo_app_interfaces/* ${AIS_BUILD_DIR}/lib/; \
 	cp -r ${PWD}/ros2_models/share/* ${AIS_BUILD_DIR}/share/; \
 	cp -r ${PWD}/TES-common-ais/build-A7H4-adv/lib/* ${AIS_BUILD_DIR}/lib/; \
 	cp -r ${PWD}/dependencies/boost_1.83.0/lib/* ${AIS_BUILD_DIR}/lib/; \
@@ -522,6 +530,7 @@ project_all:
     cp -r ${PWD}/dependencies/zstd_1.5.7/bin/* ${AIS_BUILD_DIR}/bin/; \
     cp -r ${PWD}/dependencies/zstd_1.5.7/lib/* ${AIS_BUILD_DIR}/lib/; \
 	cp -r ${CPM_DIR}/ros2_config/* ${AIS_BUILD_DIR}/config/; \
+	cp -r ${TES_DIR}/ros2_config/* ${AIS_BUILD_DIR}/config/; \
     @echo "copying bashfiles..."; \
     find ${PWD}/dependencies/cate_ros2_1.0.1 -maxdepth 1 -type f -exec cp -t ${AIS_BUILD_DIR}/ {} + ; \
 
@@ -674,4 +683,9 @@ define install_monit
 
 	install -D -m 0755 "$(MONIT_START_SCRIPT)" "$(AIS_BUILD_DIR)/scripts/monit_start.sh"
 	install -D -m 0755 "$(MONIT_STOP_SCRIPT)" "$(AIS_BUILD_DIR)/scripts/monit_stop.sh"
+
+	@for f in $(MONIT_SCENARIO_SCRIPTS); do \
+		test -s "$(CURDIR)/$(CPM_DIR)/scripts/$$f" || { echo "ERROR: Missing or empty Monit scenario script: $(CURDIR)/$(CPM_DIR)/scripts/$$f" >&2; exit 1; }; \
+		install -D -m 0755 "$(CURDIR)/$(CPM_DIR)/scripts/$$f" "$(AIS_BUILD_DIR)/scripts/$$f" || exit 1; \
+	done
 endef

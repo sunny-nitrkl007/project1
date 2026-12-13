@@ -9,7 +9,7 @@
 #include <algorithm>
 #include <cmath>
 #include <iterator>
-#include "ROS2Logger.hpp"
+#include "ros2wrapper/ROS2Logger.hpp"
 #include <boost/serialization/version.hpp>
 #include <boost/serialization/array.hpp>
 #include <boost/filesystem.hpp>

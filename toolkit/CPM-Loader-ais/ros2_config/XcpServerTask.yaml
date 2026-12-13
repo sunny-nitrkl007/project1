@@ -36,3 +36,137 @@ XcpServerTask:
     scs_rx_timeouts.widgets_debug_data_input_rx_timeout_sec: 10.0
     scs_rx_timeouts.tipoff_model_test_points_input_rx_timeout_sec: 10.0
     scs_rx_timeouts.bem_sim_state_input_rx_timeout_sec: 10.0
+
+    qos_overrides:
+      /system_hardware_health:
+        subscription:
+          reliability: reliable
+          durability: volatile
+          history: keep_last
+          depth: 100
+      /lps_sa_weigh_reqst_channel:
+        subscription:
+          reliability: reliable
+          durability: volatile
+          history: keep_last
+          depth: 20
+      /lps_sa_weigh_resp_channel:
+        subscription:
+          reliability: reliable
+          durability: volatile
+          history: keep_last
+          depth: 20
+      /lps_sa_weigh_tx_channel:
+        subscription:
+          reliability: reliable
+          durability: volatile
+          history: keep_last
+          depth: 20
+      /lps_sa_weigh_debug_channel:
+        subscription:
+          reliability: reliable
+          durability: volatile
+          history: keep_last
+          depth: 10
+      /lps_sa_weigh_init_debug_channel:
+        subscription:
+          reliability: reliable
+          durability: volatile
+          history: keep_last
+          depth: 10
+      /lps_sa_nvm_cal_data_channel:
+        subscription:
+          reliability: reliable
+          durability: transient_local
+          history: keep_last
+          depth: 1
+      /lps_sa_nvm_cal_on_the_fly_data_channel:
+        subscription:
+          reliability: reliable
+          durability: volatile
+          history: keep_last
+          depth: 10
+      /lps_sa_job_mgr_tx_channel:
+        subscription:
+          reliability: reliable
+          durability: volatile
+          history: keep_last
+          depth: 20
+      /pwm_input_channels:
+        subscription:
+          reliability: reliable
+          durability: volatile
+          history: keep_last
+          depth: 30
+      /lps_sa_job_mgr_reqst_channel:
+        subscription:
+          reliability: reliable
+          durability: volatile
+          history: keep_last
+          depth: 20
+      /lps_sa_job_mgr_resp_channel:
+        subscription:
+          reliability: reliable
+          durability: volatile
+          history: keep_last
+          depth: 20
+      /lps_sa_job_mgr_debug_channel:
+        subscription:
+          reliability: reliable
+          durability: volatile
+          history: keep_last
+          depth: 10
+      /switch_input_scs:
+        subscription:
+          reliability: reliable
+          durability: volatile
+          history: keep_last
+          depth: 10
+      /cycle_seg_tx_channel:
+        subscription:
+          reliability: reliable
+          durability: volatile
+          history: keep_last
+          depth: 10
+      /work_order_assist_tx_channel:
+        subscription:
+          reliability: reliable
+          durability: volatile
+          history: keep_last
+          depth: 10
+      /tipoff_model_test_points:
+        subscription:
+          reliability: reliable
+          durability: volatile
+          history: keep_last
+          depth: 20
+      /autonomy_condition_diagnostics_tx_channel:
+        subscription:
+          reliability: reliable
+          durability: volatile
+          history: keep_last
+          depth: 10
+      /lps_sa_ui_bem_sim_state_interface:
+        subscription:
+          reliability: reliable
+          durability: volatile
+          history: keep_last
+          depth: 10
+      /lps_sa_ui_display_state_interface:
+        subscription:
+          reliability: reliable
+          durability: volatile
+          history: keep_last
+          depth: 10
+      /widgets_debug_data:
+        subscription:
+          reliability: reliable
+          durability: volatile
+          history: keep_last
+          depth: 20
+      /weigh_app_data_link_data:
+        subscription:
+          reliability: reliable
+          durability: volatile
+          history: keep_last
+          depth: 30

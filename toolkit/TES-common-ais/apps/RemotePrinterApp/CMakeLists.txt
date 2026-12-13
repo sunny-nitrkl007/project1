@@ -79,8 +79,6 @@ add_executable(RemotePrinterApp
 #
 target_include_directories(RemotePrinterApp PRIVATE
     ${ROS2_MODELS_INCLUDES}
-    "${SSP_DIR}/TES-common-ais/prod/common/ros2wrapper"
-    "${SSP_DIR}/CPM-Loader-ais/prod/common/ros2wrapper"
     "${SSP_DIR}/CPM-Loader-ais/prod/common"
     "${TES_COMMON_DIR}/prod/common"
 )

@@ -55,6 +55,9 @@ Interfaces.update({
   "CycleSegTxChannelInput" => InterfaceDefs_Loaders::CycleSegTxChannelInput,
   "WidgetsDebugDataInput" => InterfaceDefs_Loaders::WidgetsDebugDataInput,
   "BEMSimStateInput" => InterfaceDefs_Loaders::LpsSaUIBEMSimStateInputChannel,
+  # AIS producers (AISJhm2DataServer) -> ROS2 MachSerialNumApp, which writes the robot/variant/options files.
+  "MachineSNInput" => InterfaceDefs::MachineSNInput,
+  "MachineVariantInput" => InterfaceDefs::MachineVariantInput,
 })
 
 activeTasksPath = File.join(getCatConfigDir(), "ActiveTasks.rb")

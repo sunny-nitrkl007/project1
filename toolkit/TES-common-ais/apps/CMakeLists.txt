@@ -124,6 +124,19 @@ add_subdirectory(OutputApp)
 add_subdirectory(SerialPrinterApp)
 add_subdirectory(RemotePrinterApp)
 add_subdirectory(VP3FileCreatorApp)
+add_subdirectory("${TES_COMMON_DIR}/prod/common/msnstd" "${CMAKE_CURRENT_BINARY_DIR}/msnstd")
+add_subdirectory("${TES_COMMON_DIR}/prod/infrastructure/MachSerialNumApp" "${CMAKE_CURRENT_BINARY_DIR}/MachSerialNumApp")
+
+set(MSN_OUTPUT_DIR "${SSP_DIR}/eta-ais/build-A7H4-adv" CACHE PATH
+    "Output directory for the standalone MSN library and tools")
+set_target_properties(msnstd PROPERTIES
+    LIBRARY_OUTPUT_DIRECTORY "${MSN_OUTPUT_DIR}/lib"
+    BUILD_WITH_INSTALL_RPATH TRUE
+)
+set_target_properties(MsnMachineNameResolver MsnScenarioResolver PROPERTIES
+    RUNTIME_OUTPUT_DIRECTORY "${MSN_OUTPUT_DIR}/bin"
+    BUILD_WITH_INSTALL_RPATH TRUE
+)
 
 ###################################################
 #Deploy
@@ -132,13 +145,6 @@ add_subdirectory(VP3FileCreatorApp)
 add_custom_target(copy_runtime_libs ALL
     COMMAND ${CMAKE_COMMAND} -E make_directory
             "${DEPLOY_DIR}/lib"
-
-    COMMAND ${CMAKE_COMMAND} -E make_directory
-            "${SSP_DIR}/eta-ais/build-A7H4-adv/lib"
-
-    COMMAND ${CMAKE_COMMAND} -E copy_directory
-            "${SSP_DIR}/dependencies/cate_ros2_1.0.1/lib"
-            "${SSP_DIR}/eta-ais/build-A7H4-adv/lib"
 )
 
 add_dependencies(copy_runtime_libs
@@ -146,6 +152,7 @@ add_dependencies(copy_runtime_libs
    SerialPrinterApp
    RemotePrinterApp
    VP3FileCreationApp
+   MachSerialNumApp
 )
 #################################################
 

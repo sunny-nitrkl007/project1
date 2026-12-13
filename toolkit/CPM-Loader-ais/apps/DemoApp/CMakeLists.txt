@@ -74,7 +74,7 @@ target_include_directories(DemoApp PRIVATE
     "${CMAKE_CURRENT_SOURCE_DIR}/include"
     "${CMAKE_CURRENT_SOURCE_DIR}/src"
     ${ROS2_MODELS_INCLUDES}
-    "${SSP_DIR}/CPM-Loader-ais/prod/common/ros2wrapper"
+    "${SSP_DIR}/TES-common-ais/prod/common"
     "${SSP_DIR}/CPM-Loader-ais/prod/common"
     "${SSP_DIR}/libsl/include_PostR2014a"
     "${SL_CAL_INCLUDE_DIR}"

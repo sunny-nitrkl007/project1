@@ -7,7 +7,7 @@
 #include <chrono>
 #include <sys/time.h>
 #include <fstream>
-#include "ROS2Logger.hpp"
+#include "ros2wrapper/ROS2Logger.hpp"
 
 #define MAX_CH 4
 

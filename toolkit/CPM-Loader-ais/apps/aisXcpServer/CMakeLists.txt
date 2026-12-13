@@ -106,7 +106,7 @@ target_include_directories(aisXcpServer PRIVATE
     "${CMAKE_CURRENT_SOURCE_DIR}/xcp_server/linux"
 
     "${SSP_DIR}/CPM-Loader-ais/prod/common"
-    "${SSP_DIR}/CPM-Loader-ais/prod/common/ros2wrapper"
+    "${SSP_DIR}/TES-common-ais/prod/common"
 )
 
 #

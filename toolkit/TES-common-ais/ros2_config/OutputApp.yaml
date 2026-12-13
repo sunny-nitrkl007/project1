@@ -2,3 +2,10 @@
   ros__parameters:
     cycle_rate_hz: 4.0
     logger_threshold: "error"
+    qos_overrides:
+      /output_channel:
+        subscription:
+          reliability: reliable
+          durability: volatile
+          history: keep_last
+          depth: 1

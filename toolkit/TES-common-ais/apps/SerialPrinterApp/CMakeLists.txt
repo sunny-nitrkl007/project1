@@ -86,7 +86,6 @@ file(GLOB CORETECH_AIS_MODULES
 #
 target_include_directories(SerialPrinterApp PRIVATE
     ${ROS2_MODELS_INCLUDES}
-    "${SSP_DIR}/CPM-Loader-ais/prod/common/ros2wrapper"
     "${SSP_DIR}/CPM-Loader-ais/prod/common"
     "${TES_COMMON_DIR}/prod/common"
     ${CORETECH_AIS_MODULES}

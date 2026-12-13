@@ -40,3 +40,131 @@ LpsSaWeighApp:
     chassis_imu.pitch_notch_damping: 0.75                 # Pitch Notch Damping Ratio
     chassis_imu.pitch_filter_factor: 0.672621             # Pitch Filter (10 Hz)
     chassis_imu.vel_fusion_filter_factor: 0.941781        # Velocity Fusion filter factor (3 rad/s)
+    
+    qos_overrides:
+      /lps_sa_job_mgr_reqst_channel:
+        publisher:
+          reliability: reliable
+          durability: volatile
+          history: keep_last
+          depth: 1
+      /lps_sa_ui_display_state_interface:
+        subscription:
+          reliability: reliable
+          durability: volatile
+          history: keep_last
+          depth: 1
+      /lps_sa_totals_printer_cnfg:
+        subscription:
+          reliability: reliable
+          durability: volatile
+          history: keep_last
+          depth: 1
+      /weigh_app_data_link_data:
+        subscription:
+          reliability: reliable
+          durability: volatile
+          history: keep_last
+          depth: 1
+      /part_numbers:
+        subscription:
+          reliability: reliable
+          durability: volatile
+          history: keep_last
+          depth: 1
+      /system_hardware_health:
+        subscription:
+          reliability: reliable
+          durability: volatile
+          history: keep_last
+          depth: 1
+      /system_hardware_health_request:
+        publisher:
+          reliability: reliable
+          durability: volatile
+          history: keep_last
+          depth: 1
+      /ready_to_flash_status:
+        publisher:
+          reliability: reliable
+          durability: volatile
+          history: keep_last
+          depth: 1
+      /lps_sa_weigh_tx_channel:
+        publisher:
+          reliability: reliable
+          durability: volatile
+          history: keep_last
+          depth: 1
+      /lps_sa_weigh_resp_channel:
+        publisher:
+          reliability: reliable
+          durability: volatile
+          history: keep_last
+          depth: 1
+      /lps_sa_weigh_init_debug_channel:
+        publisher:
+          reliability: reliable
+          durability: volatile
+          history: keep_last
+          depth: 1
+      /lps_sa_weigh_debug_channel:
+        publisher:
+          reliability: reliable
+          durability: volatile
+          history: keep_last
+          depth: 1
+      /lps_sa_job_mgr_tx_channel:
+        subscription:
+          reliability: reliable
+          durability: volatile
+          history: keep_last
+          depth: 20
+      /demo_app_tx_channel:
+        subscription:
+          reliability: reliable
+          durability: volatile
+          history: keep_last
+          depth: 1
+      /cal_mgr_cmd_resp:
+        publisher:
+          reliability: reliable
+          durability: volatile
+          history: keep_last
+          depth: 1
+      /shm_clock_input:
+        subscription:
+          reliability: reliable
+          durability: volatile
+          history: keep_last
+          depth: 1
+      /lps_sa_nvm_cal_data_channel:
+        publisher:
+          reliability: reliable
+          durability: transient_local
+          history: keep_last
+          depth: 1
+      /lps_sa_nvm_cal_on_the_fly_data_channel:
+        publisher:
+          reliability: reliable
+          durability: volatile
+          history: keep_last
+          depth: 1
+      /ais_jhm2_tx_channel:
+        subscription:
+          reliability: reliable
+          durability: volatile
+          history: keep_last
+          depth: 1
+      /autonomy_condition_diagnostics_tx_channel:
+        subscription:
+          reliability: reliable
+          durability: volatile
+          history: keep_last
+          depth: 1
+      /cal_mgr_cmd_reqst:
+        subscription:
+          reliability: reliable
+          durability: volatile
+          history: keep_last
+          depth: 5

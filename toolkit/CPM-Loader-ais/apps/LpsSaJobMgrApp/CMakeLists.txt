@@ -159,7 +159,6 @@ target_include_directories(LpsSaJobMgrApp PRIVATE
 
     "${SSP_DIR}/lps_weighing/include"
     "${SSP_DIR}/lps_weighing/src"
-    "${SSP_DIR}/CPM-Loader-ais/prod/common/ros2wrapper"
 
     "${TES_COMMON_DIR}/prod/common"
 

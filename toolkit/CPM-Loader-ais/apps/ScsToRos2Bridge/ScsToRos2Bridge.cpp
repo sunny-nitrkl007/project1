@@ -5,7 +5,7 @@ FILE NAME: ScsToRos2Bridge.cpp
 DESCRIPTION: See ScsToRos2Bridge.h for the design rationale.
 *******************************************************************************/
 #include "ScsToRos2Bridge.h"
-#include "ROS2Logger.hpp"
+#include "ros2wrapper/ROS2Logger.hpp"
 #include <bitset>
 #include <thread>
 
@@ -245,6 +245,8 @@ ScsToRos2Bridge::ScsToRos2Bridge(const std::string& taskName):
     calMgrCmdRespScsOut_(nullptr),
     demoAppTxScsIn_(nullptr),
     partNumbersScsIn_(nullptr),
+    machineSnScsIn_(nullptr),
+    machineVariantScsIn_(nullptr),
     tipoffTestPointsScsOut_(nullptr),
     printerCnfgScsIn_(nullptr),
     systemHardwareHealthScsIn_(nullptr),
@@ -278,6 +280,8 @@ ScsToRos2Bridge::ScsToRos2Bridge(const std::string& taskName):
     weighInitDebugRosIn_(),
     demoAppTxRosOut_(),
     partNumbersRosOut_(),
+    machineSnRosOut_(),
+    machineVariantRosOut_(),
     systemHardwareHealthRosOut_(),
     systemHardwareHealthRequestRosIn_(),
     readyToFlashRosIn_(),
@@ -431,6 +435,18 @@ bool ScsToRos2Bridge::initialize()
         everythingOk = false;
     }
 
+    // Not fatal: a missing MSN binding only stops robot-file updates, the rest of the bridge keeps running.
+    if (!task::InterfaceDb::exists("MachineSNInput") ||
+            !task::InterfaceDb::bind("MachineSNInput", machineSnScsIn_)) {
+        RCLCPP_ERROR(ROS2Logger::Instance().GetLogger(),"MachineSNInput Interface not configured; MSN will not reach MachSerialNumApp.");
+        machineSnScsIn_ = nullptr;
+    }
+    if (task::InterfaceDb::exists("MachineVariantInput") &&
+            !task::InterfaceDb::bind("MachineVariantInput", machineVariantScsIn_)) {
+        RCLCPP_ERROR(ROS2Logger::Instance().GetLogger(),"MachineVariantInput Interface could not be bound.");
+        machineVariantScsIn_ = nullptr;
+    }
+
     if (!task::InterfaceDb::bind("VP3RecordInput", vp3RecordScsIn_) ||
             !task::InterfaceDb::bind("CreateFileRequestInput", createFileRequestScsIn_) ||
             !task::InterfaceDb::bind("AppRegInput", appRegScsIn_) ||
@@ -526,6 +542,11 @@ bool ScsToRos2Bridge::initialize()
             rosNode_, "demo_app_tx_channel");
     partNumbersRosOut_ = std::make_unique<ros2_wrapper::RosOutputInterface<weigh_app_interfaces::msg::PartNumbers>>(
             rosNode_, "part_numbers");
+    // Reliable + volatile, matching MachSerialNumApp's subscription: no loss while both run, no stale replay on restart.
+    machineSnRosOut_ = std::make_unique<ros2_wrapper::RosOutputInterface<cpm_common_interfaces::msg::MachineSN>>(
+            rosNode_, "machine_sn", rclcpp::QoS(rclcpp::KeepLast(10)).reliable().durability_volatile());
+    machineVariantRosOut_ = std::make_unique<ros2_wrapper::RosOutputInterface<cpm_common_interfaces::msg::MachineVariant>>(
+            rosNode_, "machine_variant", rclcpp::QoS(rclcpp::KeepLast(10)).reliable().durability_volatile());
     systemHardwareHealthRosOut_ = std::make_unique<ros2_wrapper::RosOutputInterface<weigh_app_interfaces::msg::SystemHardwareHealthStorage>>(
             rosNode_, "system_hardware_health");
     systemHardwareHealthRequestRosIn_ = std::make_unique<ros2_wrapper::RosInputInterface<weigh_app_interfaces::msg::SystemHardwareHealthRequest>>(
@@ -977,6 +998,24 @@ bool ScsToRos2Bridge::executive()
         }
     }
 
+    if (nullptr != machineSnScsIn_ && nullptr != machineSnRosOut_) {
+        MachineSN machineSnScs;
+        while (machineSnScsIn_->get(machineSnScs)) {
+            if (!machineSnRosOut_->publish(convertMachineSnToRos(machineSnScs))) {
+                RCLCPP_ERROR(ROS2Logger::Instance().GetLogger(),"Failed to forward MachineSN SCS->ROS2");
+            }
+        }
+    }
+
+    if (nullptr != machineVariantScsIn_ && nullptr != machineVariantRosOut_) {
+        MachineVariant machineVariantScs;
+        while (machineVariantScsIn_->get(machineVariantScs)) {
+            if (!machineVariantRosOut_->publish(convertMachineVariantToRos(machineVariantScs))) {
+                RCLCPP_ERROR(ROS2Logger::Instance().GetLogger(),"Failed to forward MachineVariant SCS->ROS2");
+            }
+        }
+    }
+
     if (nullptr != systemHardwareHealthScsIn_ && nullptr != systemHardwareHealthRosOut_) {
         SystemHardwareHealth healthScs;
         while (systemHardwareHealthScsIn_->get(healthScs)) {
@@ -1151,6 +1190,8 @@ void ScsToRos2Bridge::cleanup()
     weighInitDebugRosIn_.reset();
     demoAppTxRosOut_.reset();
     partNumbersRosOut_.reset();
+    machineSnRosOut_.reset();
+    machineVariantRosOut_.reset();
     systemHardwareHealthRosOut_.reset();
     systemHardwareHealthRequestRosIn_.reset();
     readyToFlashRosIn_.reset();
@@ -1187,6 +1228,8 @@ void ScsToRos2Bridge::cleanup()
     calMgrCmdRespScsOut_ = nullptr;
     demoAppTxScsIn_ = nullptr;
     partNumbersScsIn_ = nullptr;
+    machineSnScsIn_ = nullptr;
+    machineVariantScsIn_ = nullptr;
     tipoffTestPointsScsOut_ = nullptr;
     printerCnfgScsIn_ = nullptr;
     serialPrinterRequestScsIn_ = nullptr;
@@ -1799,6 +1842,32 @@ ScsToRos2Bridge::convertPartNumbersToRos(const PartNumbers& scs)
     ros.ecm_part_num_set = scs.IsECMPartNumSet();
     ros.model_num_set = scs.IsModelNumSet();
     ros.ecm_serial_num_set = scs.IsECMSerialNumSet();
+    return ros;
+}
+
+cpm_common_interfaces::msg::MachineSN
+ScsToRos2Bridge::convertMachineSnToRos(const MachineSN& scs)
+{
+    cpm_common_interfaces::msg::MachineSN ros;
+    const auto machineSn = scs.get_machineSN();
+    const auto equipmentId = scs.get_equipmentID();
+    ros.machine_sn = machineSn.get_value();
+    ros.machine_sn_status = machineSn.get_status();
+    ros.equipment_id = equipmentId.get_value();
+    ros.equipment_id_status = equipmentId.get_status();
+    return ros;
+}
+
+cpm_common_interfaces::msg::MachineVariant
+ScsToRos2Bridge::convertMachineVariantToRos(const MachineVariant& scs)
+{
+    cpm_common_interfaces::msg::MachineVariant ros;
+    const auto variant = scs.get_machineVariant();
+    const auto options = scs.get_machineOptions();
+    ros.machine_variant = variant.get_value();
+    ros.machine_variant_status = variant.get_status();
+    ros.machine_options = options.get_value();
+    ros.machine_options_status = options.get_status();
     return ros;
 }
 

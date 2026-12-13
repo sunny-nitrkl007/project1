@@ -19,7 +19,7 @@
 
 #include <boost/filesystem.hpp>
 
-#include "ROS2Logger.hpp"
+#include "ros2wrapper/ROS2Logger.hpp"
 
 // Values of the tip-off-assist library enums used in update() (tipoff_assist/toa_wl00_x86_64-b/include/
 // toa_wl00_types.h). Copied instead of included: that header pulls std_t.h from eta-ais.

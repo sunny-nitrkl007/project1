@@ -25,6 +25,7 @@ else
       "CoachingTask" => { "executableName" => "CoachingTask", },
       "FileTransferBridgeApp" => { "executableName" => "FileTransferBridgeApp", },
       "PwmInput" => { "executableName" => "PwmInput", },
+      "RemotePrinterApp" => { "executableName" => "RemotePrinterApp", },
       "SerialPrinterApp" => { "executableName" => "SerialPrinterApp", },
       "SwitchInputApp" => { "executableName" => "SwitchInputApp", },
       "XcpServerTask" => { "executableName" => "aisXcpServer", },

@@ -105,7 +105,7 @@ target_include_directories(VP3FileCreationApp PRIVATE
 
     "${REPOSITORY_ROOT}/CPM-Loader-ais/prod/common"
 
-    "${REPOSITORY_ROOT}/CPM-Loader-ais/prod/common/ros2wrapper"
+    "${REPOSITORY_ROOT}/TES-common-ais/prod/common"
 )
 
 #

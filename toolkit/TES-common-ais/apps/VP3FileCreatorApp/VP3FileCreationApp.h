@@ -12,7 +12,8 @@
 #include <list>
 #include <unordered_set>
 #include <functional>
-#include <ros2wrapper/Ros2TaskWrapper.h>
+#include <Ros2TaskWrapper.h>
+#include <rclcpp/qos_overriding_options.hpp>
 #include <cpm_common_interfaces/msg/vp3_record.hpp>
 #include <cpm_common_interfaces/msg/create_file_request.hpp>
 #include <cpm_common_interfaces/msg/app_reg.hpp>
@@ -102,6 +103,10 @@ private:
     void subscribeQueue(const std::string& topic, std::size_t depth,
                         std::deque<Value>& queue, Convert convert)
     {
+        rclcpp::SubscriptionOptions options;
+        options.qos_overriding_options = rclcpp::QosOverridingOptions({
+            rclcpp::QosPolicyKind::History, rclcpp::QosPolicyKind::Depth,
+            rclcpp::QosPolicyKind::Reliability, rclcpp::QosPolicyKind::Durability});
         subscriptions_.push_back(create_subscription<Message>(topic,
             rclcpp::QoS(rclcpp::KeepLast(depth)).reliable().durability_volatile(),
             [this, &queue, depth, convert, topic](const typename Message::SharedPtr message) {
@@ -110,7 +115,7 @@ private:
                     RCLCPP_WARN(get_logger(), "Oldest intake dropped on %s", topic.c_str());
                 }
                 queue.push_back(convert(*message));
-            }));
+            }, options));
     }
     
     std::string productId_;

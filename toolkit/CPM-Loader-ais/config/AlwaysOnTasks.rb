@@ -69,6 +69,8 @@ configureAlwaysOnTasks(49400, "scs", "", false)
 # Remove any unwanted tasks
 AuxiliaryProcesses.delete("PlatformConfigTask")
 AuxiliaryProcesses.delete("readLCTask")
+# The robot/variant/options files are written by the ROS2 MachSerialNumApp, launched by monit.
+AuxiliaryProcesses.delete("MachSerialNumTask")
 # AuxiliaryProcesses.delete("configManager")
 
 end

@@ -11,7 +11,7 @@
 #include "RemotePrinterPayload.h"
 
 #include "RemotePrinterApp.h"
-#include "ROS2Logger.hpp"
+#include "ros2wrapper/ROS2Logger.hpp"
 #include "RemotePrinterRosConverters.h"
 #include <cmath>
 

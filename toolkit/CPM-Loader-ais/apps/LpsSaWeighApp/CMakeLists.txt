@@ -253,8 +253,6 @@ target_include_directories(LpsSaWeighApp PRIVATE
 
     "${SSP_DIR}/toa_wl00/c_src"
 
-    "${SSP_DIR}/CPM-Loader-ais/prod/common/ros2wrapper"
-
     "${AIS_PC_CONTENT}/tgt_gcc_5.1.0_a6n2/lib_a4/hmpl/include"
     #######added
 

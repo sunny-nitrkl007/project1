@@ -4,7 +4,7 @@
 #include <oel_pack.h>
 #include <catdllib_fid_def.h>
 
-#include "ROS2Logger.hpp"
+#include "ros2wrapper/ROS2Logger.hpp"
 
 #include "rclcpp/rclcpp.hpp"
 #include "ros2wrapper/RosOutputInterface.h"

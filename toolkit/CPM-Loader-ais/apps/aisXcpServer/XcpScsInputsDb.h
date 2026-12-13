@@ -47,7 +47,7 @@
 #include <weigh_app_interfaces/msg/tipoff_model_test_points.hpp>
 
 #include "ros2wrapper/RosInputInterface.h"
-#include "ROS2Logger.hpp"
+#include "ros2wrapper/ROS2Logger.hpp"
 
 #include <stddef.h>     /* offsetof */
 #include "xcp_server/db/XCPServerDb.hpp"

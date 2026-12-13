@@ -16,7 +16,7 @@ DESCRIPTION:
 
 #ifndef  _LPS_SA_WEIGHAPP_H_
 #include "LpsSaWeighApp.h"
-#include "ROS2Logger.hpp"
+#include "ros2wrapper/ROS2Logger.hpp"
 #endif
 
 #ifndef __LPS_PRIVATE_H__
@@ -1080,10 +1080,7 @@ bool LpsSaWeighApp::LpsSaWeighingScsTx()
         txOut.pid_data.prod_measure_weigh_status = static_cast<uint16_t>(prodMeasureWeighStatusBits.to_ulong());
 
         /* Broadcasting Weighing App elements to ROS2 */
-        bool scsCmdRet_ROS2 = LpsSaWeighScsTxOut_ROS2->publish(txOut);
-        if (!scsCmdRet_ROS2) {
-           RCLCPP_ERROR(ROS2Logger::Instance().GetLogger(),"[ROS2] Failed to publish LpsSaWeighTxChannel");
-        }
+        scsCmdRet = LpsSaWeighScsTxOut_ROS2->publish(txOut);
     }
 
     if (!scsCmdRet) {

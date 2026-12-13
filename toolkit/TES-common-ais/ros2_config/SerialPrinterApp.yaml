@@ -10,3 +10,10 @@ SerialPrinterApp:
     data_bits: 8
     parity_bit: "none"
     seconds_between_docs: 2.0
+    qos_overrides:
+      /serial_printer_request:
+        subscription:
+          reliability: reliable
+          durability: volatile
+          history: keep_last
+          depth: 2

@@ -8,7 +8,7 @@ DESCRIPTION:
 ** -- #Include's --
 *******************************************************************************/
 #include "LpsSaJobMgrApp.h"
-#include "ROS2Logger.hpp"
+#include "ros2wrapper/ROS2Logger.hpp"
 #include <chrono>
 #include <unordered_set>
 

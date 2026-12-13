@@ -59,8 +59,13 @@ ros2_libs = []
 
 ros2_lib_dir = BASE_PATH + '/ros2_models/lib'
 
-for so in glob.glob(os.path.join(ros2_lib_dir, '*', 'lib*.so')):
-    ros2_libs.append(os.path.basename(so)[3:-3])
+# Link the generated interface libraries by full path, not -l<name>. The AIS
+# build wrapper always puts eta-ais/<build>/lib first in the -L search order,
+# and the top-level Makefile refreshes that copy only after this build, so a
+# -l lookup can pick up last build's libraries without newly added messages.
+# The libraries carry a SONAME, so the binary still records just libxxx.so.
+for so in sorted(glob.glob(os.path.join(ros2_lib_dir, '*', 'lib*.so'))):
+    ros2_libs.append(File(so))
 
 if not glob.glob(os.path.join(ros2_lib_dir, 'demo_app_interfaces', 'lib*.so')):
     raise RuntimeError('Missing generated demo_app_interfaces libraries in ' + ros2_lib_dir)
@@ -72,7 +77,7 @@ for d in glob.glob(BASE_PATH + '/dependencies/cate_ros2*/include/*'):
         myEnv.Append(CPPPATH=[d])
 
 #ros2wrapper
-for d in glob.glob(BASE_PATH + '/CPM-Loader-ais/prod/common/ros2wrapper'):
+for d in glob.glob(BASE_PATH + '/TES-common-ais/prod/common'):
     if os.path.isdir(d):
         myEnv.Append(CPPPATH=[d])
 
@@ -86,6 +91,11 @@ ROS_LIB_PATHS = []
 
 for p in glob.glob(BASE_PATH + '/dependencies/cate_ros2*/lib'):
     ROS_LIB_PATHS.append(p)
+
+# Fast-CDR/Fast-DDS and their deps are shipped as separate packages, not inside cate_ros2
+for pattern in ['fast-cdr_*', 'cate_fast_dds*', 'foonathan-memory_*', 'tinyxml2_*',
+                'spdlog_*', 'fmt_*', 'console_bridge_*', 'yaml-cpp_*']:
+    ROS_LIB_PATHS.extend(glob.glob(BASE_PATH + '/dependencies/' + pattern + '/lib'))
 
 ROS_LIB_PATHS.extend([
     BASE_PATH + '/ros2_models/lib/cpm_common_interfaces',

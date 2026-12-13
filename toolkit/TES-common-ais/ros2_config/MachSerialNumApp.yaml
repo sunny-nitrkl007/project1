@@ -1,0 +1,12 @@
+/**:
+  ros__parameters:
+    logger_threshold: "warn"
+    # AIS MachSerialNumTask ran at 1 Hz; 10 Hz keeps the robot write well inside
+    # the 1 s AISJhm2DataServer waits between publishing an MSN and requesting a restart.
+    cycle_rate_hz: 10.0
+    # Directory holding the robot, variant and options files (AIS APP_ETC_DIR).
+    # Empty means: $APP_ETC_DIR, else $HOME/etc.
+    etc_dir: "/opt/appdata/CPM/etc"
+    machine_sn_topic: "machine_sn"
+    machine_variant_topic: "machine_variant"
+    enable_machine_variant: true

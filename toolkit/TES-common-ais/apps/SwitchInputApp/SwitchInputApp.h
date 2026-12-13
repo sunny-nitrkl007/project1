@@ -10,7 +10,7 @@ DESCRIPTION:
 *******************************************************************************/
 #pragma once
 
-#include "Ros2TaskWrapper.h"
+#include "ros2wrapper/Ros2TaskWrapper.h"
 #include "SwitchInputHealth.h"
 #include <job_mgr_interfaces/msg/switch_input_scs.hpp>
 #include <cpm_common_interfaces/msg/process_health.hpp>
