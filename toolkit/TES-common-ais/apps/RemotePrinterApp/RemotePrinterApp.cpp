@@ -8,7 +8,7 @@
 #include "RemotePrinterSerialRequest.h"
 #include "RemotePrinterFileTransferRequest.h"
 
-#include "Payload/Payload.pb.h"
+#include "RemotePrinterPayload.h"
 
 #include "RemotePrinterApp.h"
 #include "ROS2Logger.hpp"
@@ -68,13 +68,8 @@ RemotePrinterApp::~RemotePrinterApp() {
 bool RemotePrinterApp::initialize() {
     bool everythingOk = true;
 
-    { // AIS loggerThreshold mapped to the five ROS2Logger levels; an unknown value keeps the default level.
-        const auto threshold = declare_parameter<std::string>("logger_threshold", "error");
-        ROS2Logger::Instance().SetLogLevel(threshold);
-        if (threshold == "emerg") ROS2Logger::Instance().SetLogLevel("fatal");
-        if (threshold == "alert" || threshold == "crit") ROS2Logger::Instance().SetLogLevel("error");
-        if (threshold == "notice") ROS2Logger::Instance().SetLogLevel("info");
-    }
+    declare_parameter<std::string>("logger_threshold", "error");
+    ROS2Logger::Instance().SetLogLevel(get_parameter("logger_threshold").as_string());
 
 
     RCLCPP_INFO(ROS2Logger::Instance().GetLogger(), "RemotePrinterApp::initialize");
@@ -92,9 +87,6 @@ bool RemotePrinterApp::initialize() {
             RCLCPP_WARN(ROS2Logger::Instance().GetLogger(), "Continuing without real-time scheduling.");
         }
     }
-
-    // This will abort the program if there is a problem.
-    GOOGLE_PROTOBUF_VERIFY_VERSION;
 
     { // Get the parameters and print them out.
         // Get Destination FID
@@ -205,7 +197,7 @@ bool RemotePrinterApp::print(const std::string& str, uint8_t numberOfCopies) {
     bool success = false;
 
     // Create the message
-    Cat::Payload::PrinterReport printMessage;
+    remoteprinter_payload::PrinterReport printMessage;
     printMessage.set_number_of_copies(numberOfCopies);
     printMessage.set_raw_text(str);
 
