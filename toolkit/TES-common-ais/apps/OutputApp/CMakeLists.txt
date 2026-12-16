@@ -48,6 +48,7 @@ endforeach()
 
 find_package(ament_cmake REQUIRED)
 find_package(rclcpp REQUIRED)
+find_package(rosbag2_cpp REQUIRED)
 
 #
 # ROS2 include roots
@@ -146,6 +147,7 @@ target_link_libraries(OutputApp PRIVATE
     #
     pthread
     rclcpp::rclcpp
+    rosbag2_cpp::rosbag2_cpp
 )
 
 target_link_options(OutputApp PRIVATE
@@ -186,7 +188,8 @@ add_custom_command(
     COMMAND ${CMAKE_COMMAND} -E make_directory
             "${SSP_DIR}/eta-ais/build-A7H4-adv/lib"
 
-    COMMAND ${CMAKE_COMMAND} -E copy_directory
+    # flock serializes copies into the shared lib dir across parallel targets
+    COMMAND flock "${CMAKE_BINARY_DIR}/.runtime_lib_copy.lock" ${CMAKE_COMMAND} -E copy_directory
             "${SSP_DIR}/dependencies/cate_ros2_1.0.1/lib"
             "${SSP_DIR}/eta-ais/build-A7H4-adv/lib"
 )

@@ -4,7 +4,19 @@ ifndef $(JOBS)
 endif
 
 SHELL=/bin/bash
-
+# GNU Make >= 4.4 passes exported variables to $(shell ...). The eta-ais build tools
+# export many $(shell ...) variables, which then re-expand each other explosively and
+# make nested eta-ais builds appear to hang for hours. Run nested makes with GNU Make 4.3.
+MAKE43_DIR ?= $(HOME)/.local/opt/make-4.3/bin
+ifeq ($(filter 3.% 4.0% 4.1% 4.2% 4.3%,$(MAKE_VERSION)),)
+ifneq ($(wildcard $(MAKE43_DIR)/make),)
+export PATH := $(MAKE43_DIR):$(PATH)
+else
+$(error GNU Make $(MAKE_VERSION) hangs on the eta-ais build tools. Install GNU Make 4.3 to $(MAKE43_DIR): \
+  curl -fsSL https://ftp.gnu.org/gnu/make/make-4.3.tar.gz | tar xz -C /tmp && cd /tmp/make-4.3 && \
+  ./configure --prefix=$(abspath $(MAKE43_DIR)/..) && ./build.sh && ./make install)
+endif
+endif
 # configure SDKs based on AIS_DEV_RUNTIME, supported options:
 # = Ubuntu_14.04.0 : Ubuntu 14.04 ais-core-docker and OCS runtime, Boost 1.65.1, no ROS support
 # = Ubuntu_18.04.0 : Ubuntu 18.04 ais-core-docker and OCS runtime, Boost 1.65.1, ROS melodic
@@ -496,12 +508,6 @@ project_all:
 
 	@echo "copying ROS2 share folders..."; \
     mkdir -p ${AIS_BUILD_DIR}/share; \
-    @echo "copying ROS2 libraries..."; \
-    cp -r ${PWD}/ros2_models/lib/cpm_common_interfaces/* ${AIS_BUILD_DIR}/lib/; \
-    cp -r ${PWD}/ros2_models/lib/job_mgr_interfaces/* ${AIS_BUILD_DIR}/lib/; \
-    cp -r ${PWD}/ros2_models/lib/weigh_app_interfaces/* ${AIS_BUILD_DIR}/lib/; \
-	cp -r ${PWD}/ros2_models/lib/demo_app_interfaces/* ${AIS_BUILD_DIR}/lib/; \
-	cp -r ${PWD}/ros2_models/share/* ${AIS_BUILD_DIR}/share/; \
 	cp -r ${PWD}/TES-common-ais/build-A7H4-adv/lib/* ${AIS_BUILD_DIR}/lib/; \
 	cp -r ${PWD}/dependencies/boost_1.83.0/lib/* ${AIS_BUILD_DIR}/lib/; \
     cp -r ${PWD}/dependencies/cpython_3.12.7/lib/* ${AIS_BUILD_DIR}/lib/; \
@@ -531,7 +537,13 @@ project_all:
     cp -r ${PWD}/dependencies/zstd_1.5.7/lib/* ${AIS_BUILD_DIR}/lib/; \
 	cp -r ${CPM_DIR}/ros2_config/* ${AIS_BUILD_DIR}/config/; \
 	cp -r ${TES_DIR}/ros2_config/* ${AIS_BUILD_DIR}/config/; \
-    @echo "copying bashfiles..."; \
+	echo "copying ROS2 libraries..."; \
+    cp -r ${PWD}/ros2_models/lib/cpm_common_interfaces/* ${AIS_BUILD_DIR}/lib/; \
+    cp -r ${PWD}/ros2_models/lib/job_mgr_interfaces/* ${AIS_BUILD_DIR}/lib/; \
+    cp -r ${PWD}/ros2_models/lib/weigh_app_interfaces/* ${AIS_BUILD_DIR}/lib/; \
+	cp -r ${PWD}/ros2_models/lib/demo_app_interfaces/* ${AIS_BUILD_DIR}/lib/; \
+	cp -r ${PWD}/ros2_models/share/* ${AIS_BUILD_DIR}/share/; \
+    echo "copying bashfiles..."; \
     find ${PWD}/dependencies/cate_ros2_1.0.1 -maxdepth 1 -type f -exec cp -t ${AIS_BUILD_DIR}/ {} + ; \
 
 	$(call install_monit)

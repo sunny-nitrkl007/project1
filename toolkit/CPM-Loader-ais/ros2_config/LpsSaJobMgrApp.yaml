@@ -15,6 +15,47 @@ LpsSaJobMgrApp:
     internal_msn: "CAT99999"
 
     ui_show_feature_config_json_file_path: ""
+    rosbag:
+      # Startup settings; restart the application after changing them.
+      enabled: false
+      record_topics:
+        - /lps_sa_job_mgr_reqst_channel
+        - /switch_input_scs
+        - /ais_jhm2_tx_channel
+        - /lps_sa_ui_display_state_interface
+        - /shm_clock_input
+        - /data_link_data
+        - /autonomy_condition_diagnostics_tx_channel
+        - /event_diagnostic_data
+        - /lps_sa_weigh_resp_channel
+        - /lps_sa_weigh_tx_channel
+      # Optional: record live Job Manager output messages in the same session.
+      output_record_topics:
+        - /lps_sa_job_mgr_tx_channel
+        - /lps_sa_job_mgr_debug_channel
+        - /lps_sa_job_mgr_resp_channel
+        - /output_channel
+        - /lps_sa_weigh_reqst_channel
+        - /lps_sa_load_record_channel
+      storage_id: "mcap"
+      output_dir: "/opt/appdata/CPM/LpsSaJobMgrApp/rosbags/recordings"
+      # Only listed output topics are played back when enabled below.
+      # Remove entries to keep their normal live output.
+      playback_topics:
+        - /lps_sa_job_mgr_tx_channel
+        - /lps_sa_job_mgr_debug_channel
+        - /lps_sa_job_mgr_resp_channel
+        - /output_channel
+        - /lps_sa_weigh_reqst_channel
+        - /lps_sa_load_record_channel
+    # Test only in isolation: playback publishes on live output topics.
+    # Place one matching MCAP bag under each output topic name in this directory.
+    # Missing/empty/invalid bags fall back to live output for that topic.
+    # Topics: lps_sa_job_mgr_tx_channel, lps_sa_job_mgr_debug_channel,
+    # lps_sa_job_mgr_resp_channel, output_channel, lps_sa_weigh_reqst_channel,
+    # lps_sa_load_record_channel.
+    rosbag_playback_enabled: false
+    rosbag_playback_path: "/opt/appdata/CPM/LpsSaJobMgrApp/rosbags/playback"
 
     qos_overrides:
       /lps_sa_job_mgr_reqst_channel:

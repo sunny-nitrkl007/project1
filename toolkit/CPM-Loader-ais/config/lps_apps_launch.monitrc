@@ -1,6 +1,6 @@
 check process aisXcpServer with pidfile /run/xcp_server_task.pid
     start program = "/opt/CPM/scripts/monit_start.sh" with timeout 20 seconds
-    stop program  = "/opt/CPM/scripts/monit_stop.sh" with timeout 20 seconds
+    stop program  = "/opt/CPM/scripts/monit_stop.sh" with timeout 36 seconds
 
     if does not exist then restart
     if 5 restarts within 10 cycles then unmonitor
@@ -9,7 +9,7 @@ check process aisXcpServer with pidfile /run/xcp_server_task.pid
     
 check process LpsSaJobMgrApp with pidfile /run/lps_job_mgr.pid
     start program = "/opt/CPM/scripts/monit_start.sh" with timeout 20 seconds
-    stop program  = "/opt/CPM/scripts/monit_stop.sh" with timeout 20 seconds
+    stop program  = "/opt/CPM/scripts/monit_stop.sh" with timeout 36 seconds
 
     if does not exist then restart
     if 5 restarts within 10 cycles then unmonitor
@@ -18,7 +18,7 @@ check process LpsSaJobMgrApp with pidfile /run/lps_job_mgr.pid
 
 check process LpsSaWeighApp with pidfile /run/lps_weigh.pid
     start program = "/opt/CPM/scripts/monit_start.sh" with timeout 20 seconds
-    stop program  = "/opt/CPM/scripts/monit_stop.sh" with timeout 20 seconds
+    stop program  = "/opt/CPM/scripts/monit_stop.sh" with timeout 36 seconds
 
     if does not exist then restart
     if 5 restarts within 10 cycles then unmonitor
@@ -27,7 +27,7 @@ check process LpsSaWeighApp with pidfile /run/lps_weigh.pid
 
 check process OutputApp with pidfile /run/output_app.pid
     start program = "/opt/CPM/scripts/monit_start.sh" with timeout 20 seconds
-    stop program = "/opt/CPM/scripts/monit_stop.sh" with timeout 20 seconds
+    stop program = "/opt/CPM/scripts/monit_stop.sh" with timeout 36 seconds
 
     if does not exist then restart
     if 5 restarts within 10 cycles then unmonitor
@@ -36,7 +36,7 @@ check process OutputApp with pidfile /run/output_app.pid
 
 check process VP3FileCreationApp with pidfile /run/lps_vp3.pid
     start program = "/opt/CPM/scripts/monit_start.sh" with timeout 20 seconds
-    stop program = "/opt/CPM/scripts/monit_stop.sh" with timeout 20 seconds
+    stop program = "/opt/CPM/scripts/monit_stop.sh" with timeout 36 seconds
 
     if does not exist then restart
     if 5 restarts within 10 cycles then unmonitor
@@ -45,7 +45,7 @@ check process VP3FileCreationApp with pidfile /run/lps_vp3.pid
 
 check process SerialPrinterApp with pidfile /run/serial_printer.pid
     start program = "/opt/CPM/scripts/monit_start.sh" with timeout 20 seconds
-    stop program = "/opt/CPM/scripts/monit_stop.sh" with timeout 20 seconds
+    stop program = "/opt/CPM/scripts/monit_stop.sh" with timeout 36 seconds
 
     if does not exist then restart
     if 5 restarts within 10 cycles then unmonitor
@@ -54,9 +54,41 @@ check process SerialPrinterApp with pidfile /run/serial_printer.pid
 
 check process RemotePrinterApp with pidfile /run/remote_printer_app.pid
     start program = "/opt/CPM/scripts/monit_start.sh" with timeout 20 seconds
-    stop program  = "/opt/CPM/scripts/monit_stop.sh" with timeout 20 seconds
+    stop program  = "/opt/CPM/scripts/monit_stop.sh" with timeout 36 seconds
 
     if does not exist then restart
     if 5 restarts within 10 cycles then unmonitor
 
     group lps
+###############################################################################
+## Scenario-specific apps: exactly one of these runs, chosen by cpm_scenario.
+##   robot file = CAT99999   -> DemoApp
+##   anything else / missing -> MachSerialNumApp
+## 'onreboot nostart': monit never starts them on its own (the replacement for the
+## deprecated 'mode manual'); select_scenario.sh starts and stops them with the
+## monit CLI, and monit supervises whichever one is started.
+## Keep them out of group 'lps' so 'monit -g lps start' cannot start both.
+###############################################################################
+check process MachSerialNumApp with pidfile /run/mach_serial_num.pid
+    start program = "/opt/CPM/scripts/start_mach_serial_num_app.sh" with timeout 20 seconds
+    stop program  = "/opt/CPM/scripts/stop_mach_serial_num_app.sh" with timeout 40 seconds
+    onreboot nostart
+
+    if does not exist then restart
+    if 5 restarts within 10 cycles then unmonitor
+
+    group lps_scenario
+
+check process DemoApp with pidfile /run/demo_app.pid
+    start program = "/opt/CPM/scripts/start_demo_app.sh" with timeout 20 seconds
+    stop program  = "/opt/CPM/scripts/stop_demo_app.sh" with timeout 40 seconds
+    onreboot nostart
+
+    if does not exist then restart
+    if 5 restarts within 10 cycles then unmonitor
+
+    group lps_scenario
+
+check program cpm_scenario with path "/opt/CPM/scripts/select_scenario.sh" with timeout 15 seconds
+    every 2 cycles
+    if status != 0 then alert

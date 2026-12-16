@@ -23,6 +23,11 @@
 #include "rclcpp/rclcpp.hpp"
 #include "ROS2Logger.hpp"
 
+// Defined by linking the cpm_logging target (prod/common/logging).
+#ifdef CPM_SPDLOG_LOGGING
+#include "Ros2LogBridge.hpp"
+#endif
+
 namespace ros2_wrapper
 {
 
@@ -62,6 +67,18 @@ public:
 
         std::vector<char*> rosArgv;
         std::string nodeName = parseLegacyInstanceName(argc, argv, rosArgv, defaultIdentity);
+
+#ifdef CPM_SPDLOG_LOGGING
+        // Rotating spdlog file logger replaces ROS2's un-rotated per-process log files.
+        cpm::logging::LogConfig logConfig = cpm::logging::MakeRos2LogConfig(nodeName);
+        cpm::logging::AppLogging::Init(logConfig);
+        {
+            int logArgc = 0;
+            char* const* logArgv = cpm::logging::Ros2LogInitArgs(logArgc);
+            rosArgv.insert(rosArgv.end(), logArgv, logArgv + logArgc);
+        }
+#endif
+
         int rosArgc = static_cast<int>(rosArgv.size());
 
         ROS2Logger::Instance().SetFeatureName(nodeName);
@@ -69,6 +86,12 @@ public:
         rclcpp::init(rosArgc, rosArgv.data());
 
         auto app = std::make_shared<AppT>(nodeName);
+
+#ifdef CPM_SPDLOG_LOGGING
+        // rclcpp::init() installs rcl's output handler, so the bridge goes in afterwards.
+        cpm::logging::InstallRos2LogBridge();
+        cpm::logging::ApplyNodeParameters(*app, logConfig);
+#endif
 
         auto executor = std::make_shared<rclcpp::executors::SingleThreadedExecutor>();
         executor->add_node(app);
@@ -86,6 +109,11 @@ public:
         if (rclcpp::ok()) {
             rclcpp::shutdown();
         }
+
+#ifdef CPM_SPDLOG_LOGGING
+        cpm::logging::UninstallRos2LogBridge();
+        cpm::logging::AppLogging::Shutdown();
+#endif
 
         return (initialized && loopResult == 0) ? 0 : 1;
     }

@@ -126,6 +126,7 @@ sourceFiles = Glob('*.cpp')
 base_libs = [    'ais_task',
                  'ais_config',
                  'rclcpp',
+                 'rosbag2_cpp',
                  'rcl_yaml_param_parser',
                  'yaml' ]
 

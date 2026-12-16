@@ -44,6 +44,7 @@ endforeach()
 
 find_package(ament_cmake REQUIRED)
 find_package(rclcpp REQUIRED)
+find_package(rosbag2_cpp REQUIRED)
 
 #
 # Boost
@@ -407,6 +408,7 @@ target_link_libraries(ScsToRos2Bridge PRIVATE
     lz4
     dbg_log
     rclcpp::rclcpp
+    rosbag2_cpp::rosbag2_cpp
 )
 
 target_link_options(ScsToRos2Bridge PRIVATE
@@ -449,11 +451,13 @@ add_custom_command(TARGET ScsToRos2Bridge POST_BUILD
     COMMAND ${CMAKE_COMMAND} -E make_directory
             "${CMAKE_BINARY_DIR}/build_${PLATFORM}/lib"
 
-    COMMAND ${CMAKE_COMMAND} -E copy_directory
+    # flock serializes copies into the shared lib dir across parallel targets
+    COMMAND flock "${CMAKE_BINARY_DIR}/.runtime_lib_copy.lock" ${CMAKE_COMMAND} -E copy_directory
             "${CATE_ROS2_ROOT}/lib"
             "${CMAKE_BINARY_DIR}/build_${PLATFORM}/lib"
     
-    COMMAND ${CMAKE_COMMAND} -E copy_directory      
+    # flock serializes copies into the shared lib dir across parallel targets
+    COMMAND flock "${CMAKE_BINARY_DIR}/.runtime_lib_copy.lock" ${CMAKE_COMMAND} -E copy_directory
             "${SSP_DIR}/eta-ais/build-A7H4-adv/lib"
             "${CMAKE_BINARY_DIR}/build_${PLATFORM}/lib"
 )

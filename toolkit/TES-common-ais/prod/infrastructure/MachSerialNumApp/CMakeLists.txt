@@ -39,6 +39,7 @@ endif()
 
 find_package(ament_cmake REQUIRED)
 find_package(rclcpp REQUIRED)
+find_package(rosbag2_cpp REQUIRED)
 
 set(MACH_SERIAL_NUM_APP_OUTPUT_DIR "${SSP_DIR}/eta-ais/build-A7H4-adv/bin" CACHE PATH
     "Output directory for the MachSerialNumApp binary")
@@ -71,6 +72,7 @@ target_link_libraries(MachSerialNumApp PRIVATE
     ${CPM_COMMON_INTERFACE_LIBS}
     pthread
     rclcpp::rclcpp
+    rosbag2_cpp::rosbag2_cpp
 )
 
 target_link_options(MachSerialNumApp PRIVATE

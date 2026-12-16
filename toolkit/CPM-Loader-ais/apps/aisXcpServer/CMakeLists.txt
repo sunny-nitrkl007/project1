@@ -37,6 +37,7 @@ set(XCP_TARGET_SYSROOT
 #
 find_package(ament_cmake REQUIRED)
 find_package(rclcpp REQUIRED)
+find_package(rosbag2_cpp REQUIRED)
 
 #
 # Boost
@@ -161,6 +162,7 @@ target_link_libraries(aisXcpServer PRIVATE
     # ROS2 core
     #
     rclcpp::rclcpp
+    rosbag2_cpp::rosbag2_cpp
 )
 
 #
@@ -206,7 +208,8 @@ add_custom_command(
     COMMAND ${CMAKE_COMMAND} -E make_directory
         "${CMAKE_BINARY_DIR}/build_${PLATFORM}/lib"
 
-    COMMAND ${CMAKE_COMMAND} -E copy_directory
+    # flock serializes copies into the shared lib dir across parallel targets
+    COMMAND flock "${CMAKE_BINARY_DIR}/.runtime_lib_copy.lock" ${CMAKE_COMMAND} -E copy_directory
         "${SSP_DIR}/eta-ais/build-A7H4-adv/lib"
         "${CMAKE_BINARY_DIR}/build_${PLATFORM}/lib"
 )

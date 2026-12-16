@@ -46,6 +46,6 @@ AuxiliaryProcesses.update(
       "autoRestart" => true,
       "timeBetweenRestarts_s" => 2,
       "alwaysOn" => false,
-  },
+  }
 )
 

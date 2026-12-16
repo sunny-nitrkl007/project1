@@ -32,6 +32,7 @@ endif()
 
 find_package(ament_cmake REQUIRED)
 find_package(rclcpp REQUIRED)
+find_package(rosbag2_cpp REQUIRED)
 find_package(Boost REQUIRED COMPONENTS filesystem date_time)
 
 #
@@ -102,6 +103,7 @@ target_link_libraries(RemotePrinterApp PRIVATE
     Boost::date_time
     pthread
     rclcpp::rclcpp
+    rosbag2_cpp::rosbag2_cpp
 )
 
 target_link_options(RemotePrinterApp PRIVATE

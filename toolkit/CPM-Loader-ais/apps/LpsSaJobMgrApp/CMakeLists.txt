@@ -44,6 +44,14 @@ endforeach()
 
 find_package(ament_cmake REQUIRED)
 find_package(rclcpp REQUIRED)
+find_package(rosbag2_cpp REQUIRED)
+#
+# Rotating spdlog logger bridged to RCLCPP_* (see prod/common/logging)
+#
+if(NOT TARGET cpm_logging)
+    add_subdirectory("${SSP_DIR}/TES-common-ais/prod/common/logging"
+                     "${CMAKE_BINARY_DIR}/cpm_logging")
+endif()
 
 find_package(Boost REQUIRED COMPONENTS
     filesystem
@@ -233,6 +241,11 @@ target_link_libraries(LpsSaJobMgrApp PRIVATE
     hub_debuglog_utility
 
     #
+    # Logging (spdlog rotating file sink + RCLCPP_* bridge)
+    #
+    cpm_logging
+
+    #
     # Third-party
     #
     ruby
@@ -283,7 +296,6 @@ target_link_libraries(LpsSaJobMgrApp PRIVATE
     numa
 
     yaml-cpp
-    ###spdlog
     tinyxml2
     lz4
 
@@ -291,6 +303,7 @@ target_link_libraries(LpsSaJobMgrApp PRIVATE
     # ROS2 core
     #
     rclcpp::rclcpp
+    rosbag2_cpp::rosbag2_cpp
 )
 
 target_link_options(LpsSaJobMgrApp PRIVATE
@@ -329,7 +342,8 @@ add_custom_command(TARGET LpsSaJobMgrApp POST_BUILD
     COMMAND ${CMAKE_COMMAND} -E make_directory
             "${CMAKE_BINARY_DIR}/build_${PLATFORM}/lib"
 
-    COMMAND ${CMAKE_COMMAND} -E copy_directory
+    # flock serializes copies into the shared lib dir across parallel targets
+    COMMAND flock "${CMAKE_BINARY_DIR}/.runtime_lib_copy.lock" ${CMAKE_COMMAND} -E copy_directory
             "${CATE_ROS2_ROOT}/lib"
             "${CMAKE_BINARY_DIR}/build_${PLATFORM}/lib"
     

@@ -181,6 +181,15 @@ private:
 
     boost::filesystem::path storageRoot_;
 
+    bool rosbagRecordEnabled{false};
+    std::string rosbagRecordPath;
+    std::string rosbagStorageId{"mcap"};
+    std::vector<std::string> rosbagRecordTopics;
+    std::vector<std::string> rosbagOutputRecordTopics;
+    bool rosbagPlaybackEnabled{false};
+    std::string rosbagPlaybackPath;
+    std::vector<std::string> rosbagPlaybackTopics;
+
     float defaultTargetWeight_;
 
     std::string machineMSN;

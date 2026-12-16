@@ -65,8 +65,14 @@ myEnv.Append(
  
 
 
-ROS_LIB_PATHS = [
-    BASE_PATH + '/dependencies/cate_ros2*/lib',
+ROS_LIB_PATHS = glob.glob(BASE_PATH + '/dependencies/cate_ros2*/lib')
+
+# Fast-CDR/Fast-DDS and their deps are shipped as separate packages, not inside cate_ros2
+for pattern in ['fast-cdr_*', 'cate_fast_dds*', 'foonathan-memory_*', 'tinyxml2_*',
+                'spdlog_*', 'fmt_*', 'console_bridge_*', 'yaml-cpp_*']:
+    ROS_LIB_PATHS.extend(glob.glob(BASE_PATH + '/dependencies/' + pattern + '/lib'))
+
+ROS_LIB_PATHS += [
     BASE_PATH + '/ros2_models/lib/cpm_common_interfaces',
     BASE_PATH + '/ros2_models/lib/job_mgr_interfaces',
     BASE_PATH + '/ros2_models/lib/weigh_app_interfaces',
@@ -96,6 +102,7 @@ base_libs = [    myEnv['BOOST_SERIALIZATION'],
                  myEnv['BOOST_FILESYSTEM'],
                  myEnv['BOOST_SYSTEM'],
                  'rclcpp',
+                 'rosbag2_cpp',
                  'rcl_yaml_param_parser',
                  'yaml' ]    
 

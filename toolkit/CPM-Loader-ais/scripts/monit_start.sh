@@ -1,5 +1,6 @@
 #!/bin/sh
 
+export ROS_DISTRO=lyrical
 export AMENT_PREFIX_PATH=/opt/CPM
 APP_DIR=/opt/CPM
 CONFIG_DIR=${APP_DIR}/config
@@ -29,7 +30,7 @@ if [ -n "${ROBOT_FILE}" ] && [ -s "${ROBOT_FILE}" ]; then
     ROBOT_TYPE=$(head -n 1 "${ROBOT_FILE}" | tr -d '\r\n')
 
     MACHINE_NAME=$(
-        ${APP_DIR}/bin/convertMsnToMachName \
+        ${APP_DIR}/bin/MsnMachineNameResolver \
             --msn "${ROBOT_TYPE}" \
             --subsys "${APP_DIR}" \
             --terse 2>/dev/null | tr -d '\r\n'
