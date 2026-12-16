@@ -346,13 +346,35 @@ void VP3FileCreationApp::startExecutiveTimer()
 // drains on shutdown.
 int VP3FileCreationApp::runLifecycle(std::shared_ptr<rclcpp::executors::SingleThreadedExecutor> executor)
 {
+    sigset_t signals;
+    sigemptyset(&signals);
+    for (int signal : {SIGINT, SIGTERM, SIGQUIT}) sigaddset(&signals, signal);
+    if (pthread_sigmask(SIG_BLOCK, &signals, nullptr) != 0) return 1;
+
+    std::atomic<bool> stopping{false};
+    std::atomic<bool> finished{false};
+    std::thread waiter([&]() {
+        unsigned count = 0;
+        while (!finished.load()) {
+            timespec timeout{0, 100000000};
+            const int signal = sigtimedwait(&signals, nullptr, &timeout);
+            if (signal > 0) {
+                stopping.store(true);
+                if (++count >= 3) std::_Exit(128 + signal);
+            }
+        }
+    });
+
     startExecutiveTimer();
     setReceivePump([executor]() { executor->spin_some(); });
 
-    while (rclcpp::ok()) {
+    while (rclcpp::ok() && !stopping.load()) {
         executor->spin_some();
         std::this_thread::sleep_for(std::chrono::milliseconds(100));
     }
+
+    finished.store(true);
+    waiter.join();
     return 0;
 }
 
