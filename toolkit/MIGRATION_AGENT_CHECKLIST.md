@@ -19,6 +19,9 @@ ROS2 instead of AIS/SCS," it doesn't belong in a migration drop.
   paths, CMake/SCons changes scoped to the app being migrated). A shared header/wrapper can pull in
   a dependency transitively even if this app doesn't exercise that code path directly — trace the
   include chain and wire it in explicitly rather than assuming it's already covered.
+- Existing comments are preserved as-is unless the specific line they annotate actually changes;
+  new changes get their own short, crisp comment wherever practical.
+
 **Out of scope — needs its own separate task/PR, never bundled into a migration drop:**
 - New features, new message types beyond what's needed to carry existing data, new capabilities
   the AIS version didn't have.
@@ -27,6 +30,7 @@ ROS2 instead of AIS/SCS," it doesn't belong in a migration drop.
   genuinely fails to build without it.
 - Fixing unrelated pre-existing bugs you happen to notice while porting. Note them separately;
   don't fix them inline.
+- Any change to existing logic, unless explicitly instructed for this migration task.
 
 If you're unsure which list something belongs on, it belongs on the second one until a human says
 otherwise.
@@ -44,7 +48,9 @@ otherwise.
   the task explicitly names that value.
 - When the ported file's logic differs from the legacy file's logic in any way beyond the
   transport mechanism, that difference must be deliberate and explainable in one sentence, or it
-  must be reverted before the drop goes out.
+  must be reverted before the drop goes out (e.g. an implicit `int` truncation in the original
+  getting "fixed" with an added `static_cast<float>` — it compiles cleanly and looks like a harmless
+  type correction, but it silently changes the computed result).
 
 ---
 
